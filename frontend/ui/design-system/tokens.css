@@ -1,0 +1,51 @@
+@theme {
+  --color-white: #ffffff;
+  --color-black: #111113;
+  --color-orange: #f46a1b;
+  --color-grey: #6b6d73;
+  --color-surface: #f7f7f8;
+  --color-border: #d9dadd;
+  --color-success: #1f7a4d;
+  --color-warning: #9a6400;
+  --color-error: #b3261e;
+
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Fluid type scale */
+  --text-meta: 0.75rem;
+  --text-body: 1rem;
+  --text-title: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+  --text-headline: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  --text-hero: clamp(4rem, 2rem + 10vw, 11.5rem);
+
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-display: 800;
+
+  --spacing: 0.25rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 56.25rem;
+  --breakpoint-lg: 80rem;
+
+  --radius-none: 0;
+  --radius-sm: 0.3125rem;
+  --radius-md: 0.5rem;
+  --shadow-raised: 0 10px 30px rgb(0 0 0 / 0.06);
+  --ease-mask: cubic-bezier(0.77, 0, 0.18, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --border-hairline: 1px;
+  --border-rule: 2px;
+  --duration-fast: 250ms;
+  --duration-base: 550ms;
+  --duration-slow: 1100ms;
+  --touch-target: 2.75rem;
+  --z-nav: 50;
+  --z-progress: 60;
+  --z-dialog: 200;
+  --z-intro: 300;
+}

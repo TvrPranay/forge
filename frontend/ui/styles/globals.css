@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "@fontsource/big-shoulders-display/700";
+@import "@fontsource/big-shoulders-display/800";
+@import "@fontsource/inter/400";
+@import "@fontsource/inter/600";
+@import "@fontsource/ibm-plex-mono/400";
+@import "../design-system/tokens.css";
+@import "./forge.css";
+@source "../";
+
+@layer base {
+  html { background: var(--color-white); color: var(--color-black); }
+  body { font-family: var(--font-sans); min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 0.95; }
+  :focus-visible { outline: 2px solid var(--color-orange); outline-offset: 3px; }
+  button, input, select, textarea { font: inherit; }
+}
+
+@utility safe-x {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+@utility safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+@utility touch { min-height: var(--touch-target); min-width: var(--touch-target); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
