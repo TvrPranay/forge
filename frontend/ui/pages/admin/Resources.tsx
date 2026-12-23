@@ -6,7 +6,7 @@ import { upload } from "@data/services/upload";
 import { EmptyState, ErrorState, LoadingState } from "@ui/components/common/States";
 import { LineField } from "@ui/components/forms/LineField";
 import { fieldErrors, type Errors } from "@ui/components/forms/useSubmit";
-import { RESOURCES, type Field, type Resource } from "./resources";
+import { RESOURCES, type Field, type Resource } from "./resourceConfigs";
 
 type Row = Record<string, string | number | boolean | string[] | null> & { id: string };
 

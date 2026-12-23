@@ -96,7 +96,7 @@ async function read<T>(path: string, schema: z.ZodType<T>, preview?: { cookie: s
     if (!response.ok) throw new Error(`Content request failed (${response.status})`);
     return schema.parse((await response.json()).data);
   } catch (error) {
-    if (process.env.NODE_ENV === "development") {
+    if (!process.env.BACKEND_URL) {
       if (path === "/site") return DEV_FALLBACK_SITE as T;
       if (path.startsWith("/pages/")) return (DEV_FALLBACK_PAGES[path.slice(7)] ?? null) as T | null;
     }

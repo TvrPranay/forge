@@ -155,7 +155,7 @@ const err = (message: string, code = "invalid_credentials", status = 400) =>
   NextResponse.json({ error: { code, message } }, { status });
 
 async function handle(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
-  if (process.env.NODE_ENV !== "development") {
+  if (process.env.BACKEND_URL) {
     return err("Not found", "not_found", 404);
   }
 
