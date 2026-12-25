@@ -44,7 +44,7 @@ export function renderMobile(c: SiteContent, v: Values) {
 
 <dialog id="m-menu" aria-label="Menu"><div class="m-menuhead"><span class="m-logo">FORGE 2027</span><button type="button" class="m-close" aria-label="Close menu">✕</button></div>
 <nav>${menu.map(([href, label], i) => `<a href="${href}" style="--i:${i}"><em>${no(i)}</em>${label}</a>`).join("")}</nav>
-<div class="m-actions"><a class="m-btn" href="/register">Register now →</a><a class="m-btn ghost" href="/login">Participant login</a><a class="m-btn ghost" href="/admin/login">Admin login</a></div></dialog>
+<div class="m-actions"><a class="m-btn" href="/register">Register now →</a><a class="m-btn ghost" href="/login">Participant login</a></div></dialog>
 
 <main>
 <section class="m-hero" id="m-top" data-r>
