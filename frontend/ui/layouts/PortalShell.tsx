@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { MobileDock } from "@ui/components/mobile/MobileDock";
 import { useSignOut, type User } from "@data/services/session";
 
 export const PORTAL = [["", "Dashboard"], ["team", "My Team"], ["workspace", "Submission"], ["history", "History"], ["schedule", "Schedule"], ["announcements", "Announcements"],
@@ -27,6 +28,8 @@ export function PortalShell({ user, children }: { user: User; children: ReactNod
       </header>
       <main key={path}>{children}</main>
       <footer>• FORGE 2027 participant command centre • Powered by Teklozy • 23–24 January 2027</footer>
+      <MobileDock label="Portal shortcuts" note={user.full_name} onSignOut={signOut} items={[{ href: "/participant", label: "Home", icon: "home" }, { href: "/participant/team", label: "Team", icon: "team" }, { href: "/participant/workspace", label: "Submit", icon: "send", main: true }, { href: "/participant/notifications", label: "Alerts", icon: "bell" }]}
+        more={PORTAL.map(([slug, label]) => [slug ? `/participant/${slug}` : "/participant", label] as const)} />
     </div>
   );
 }

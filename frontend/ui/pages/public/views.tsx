@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { inr, longDate, safeUrl, time } from "@data/constants/format";
 import type { SiteContent } from "@data/services/publicContent";
+import { Fold } from "@ui/components/mobile/Fold";
 import { Gallery } from "./Gallery";
 import { EnquiryForm } from "./EnquiryForm";
 import { Hero, Pending, Prose, Section } from "./parts";
@@ -10,7 +11,7 @@ type Info = { title: string; body: string } | null;
 
 export function About({ pages }: { pages: Info[] }) {
   return (<><Hero kicker="About the event" title="About" accent="FORGE.">Everything here is confirmed by the organising team. Topics still being finalised are marked.</Hero>
-    {pages.map((p, i) => p && <Section key={p.title} no={String(i + 1).padStart(2, "0")} title={p.title}>{p.body ? <Prose text={p.body} /> : <Pending>Details will be published once confirmed.</Pending>}</Section>)}
+    {pages.map((p, i) => p && <Fold key={p.title} open={i === 0} no={String(i + 1).padStart(2, "0")} title={p.title}>{p.body ? <Prose text={p.body} /> : <Pending>Details will be published once confirmed.</Pending>}</Fold>)}
   </>);
 }
 export function TextPage({ page }: { page: Info & { title: string } }) {
@@ -51,8 +52,8 @@ const Listing = ({ name, logo, website, text }: { name: string; logo: string; we
 );
 export function Sponsors({ site }: P) {
   return (<><Hero kicker="The partnership arena" title="Great partners." accent="Greater possibilities." />
-    {TIERS.map(([tier, label], i) => { const list = site.sponsors.filter((x) => x.tier === tier); return <Section key={tier} no={String(i + 1).padStart(2, "0")} title={label}>
-      {list.length ? <div className="fx-cards">{list.map((x) => <Listing key={x.id} name={x.name} logo={x.logo_url} website={x.website} />)}</div> : <Pending />}</Section>; })}
+    {TIERS.map(([tier, label], i) => { const list = site.sponsors.filter((x) => x.tier === tier); return <Fold key={tier} open={list.length > 0 || i === 0} no={String(i + 1).padStart(2, "0")} title={label}>
+      {list.length ? <div className="fx-cards">{list.map((x) => <Listing key={x.id} name={x.name} logo={x.logo_url} website={x.website} />)}</div> : <Pending />}</Fold>; })}
     <div className="fx-section fx-single"><Link className="fx-cta fx-auto" href="/contact#sponsorship">Sponsor FORGE <i>→</i></Link> <Link className="fx-cta fx-auto" href="/contact#stall">Book a stall <i>→</i></Link></div>
   </>);
 }
@@ -67,17 +68,17 @@ const CATEGORIES = [["registration", "Registration"], ["experience", "Event expe
 const DETAILS = [["venue", "Venue"], ["directions", "Directions"], ["reporting", "Reporting instructions"], ["accommodation", "Fresh-up and accommodation"], ["meals", "Food"], ["transport", "Transportation"], ["what_to_bring", "What to bring"], ["emergency_contacts", "Emergency contacts"]] as const;
 export function Faq({ site }: P) {
   return (<><Hero kicker="Information centre" title="Everything you" accent="need to know." />
-    {CATEGORIES.map(([key, label], i) => { const list = site.faqs.filter((f) => f.category === key); return <Section key={key} no={String(i + 1).padStart(2, "0")} title={label}>
-      {list.map((f) => <details key={f.id} className="fx-faq"><summary>{f.question}</summary><p>{f.answer}</p></details>)}{!list.length && <Pending>Answers will be published soon.</Pending>}</Section>; })}
-    <Section title="Venue and facilities"><dl className="fx-dl">{DETAILS.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{site.settings[key] ? String(site.settings[key]) : <span className="fx-muted">To be confirmed</span>}</dd></div>)}</dl></Section>
+    {CATEGORIES.map(([key, label], i) => { const list = site.faqs.filter((f) => f.category === key); return <Fold key={key} open={i === 0} no={String(i + 1).padStart(2, "0")} title={label}>
+      {list.map((f) => <details key={f.id} className="fx-faq"><summary>{f.question}</summary><p>{f.answer}</p></details>)}{!list.length && <Pending>Answers will be published soon.</Pending>}</Fold>; })}
+    <Fold title="Venue and facilities"><dl className="fx-dl">{DETAILS.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{site.settings[key] ? String(site.settings[key]) : <span className="fx-muted">To be confirmed</span>}</dd></div>)}</dl></Fold>
   </>);
 }
 export function Contact({ site }: P) {
   const links = [["whatsapp_url", "WhatsApp community"], ["instagram_url", "Instagram"], ["linkedin_url", "LinkedIn"]].filter(([k]) => safeUrl(site.settings[k!]));
   return (<><Hero kicker="Enquiries & community" title="Talk to" accent="FORGE." />
-    <Section no="01" title="General enquiry"><EnquiryForm kind="general" /></Section>
-    <div id="sponsorship"><Section no="02" title="Sponsorship"><EnquiryForm kind="sponsorship" /></Section></div>
-    <div id="stall"><Section no="03" title="Stall booking"><EnquiryForm kind="stall" /></Section></div>
+    <Fold open no="01" title="General enquiry"><EnquiryForm kind="general" /></Fold>
+    <div id="sponsorship"><Fold anchor="sponsorship" no="02" title="Sponsorship"><EnquiryForm kind="sponsorship" /></Fold></div>
+    <div id="stall"><Fold anchor="stall" no="03" title="Stall booking"><EnquiryForm kind="stall" /></Fold></div>
     {links.length > 0 && <Section title="Community">{links.map(([k, label]) => <a key={k} className="fx-btn" href={String(site.settings[k!])} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</Section>}
   </>);
 }

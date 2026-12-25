@@ -6,6 +6,7 @@
 @import "@fontsource/ibm-plex-mono/400";
 @import "../design-system/tokens.css";
 @import "./forge.css";
+@import "./mobile.css";
 @source "../";
 
 @layer base {

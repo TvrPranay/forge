@@ -88,7 +88,7 @@ function Scoring({ id, data }: { id: string; data: Review }) {
       <p className="fx-mono">Weighted total: <b>{weighted.toFixed(2)}</b> / 100</p>
       {Object.values(errors).map((m) => <p key={m} role="alert" className="fx-error">{m}</p>)}
       <p role="status">{note}</p>
-      {!done && <div className="fx-actions"><button type="button" className="fx-btn" onClick={() => save(false)}>Save draft</button><button type="button" className="fx-btn fx-solid" onClick={() => save(true)}>Submit evaluation →</button></div>}
+      {!done && <div className="fx-actions fx-scorebar"><button type="button" className="fx-btn" onClick={() => save(false)}>Save draft</button><button type="button" className="fx-btn fx-solid" onClick={() => save(true)}>Submit evaluation →</button></div>}
     </form>
   );
 }

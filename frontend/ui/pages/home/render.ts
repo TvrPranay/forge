@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { eventDates, inr, longDate, safeUrl, time } from "@data/constants/format";
 import type { SiteContent } from "@data/services/publicContent";
+import { renderMobile } from "./mobile";
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -73,6 +74,6 @@ export async function renderHome(c: SiteContent, siteUrl: string) {
   const published = new Set(c.experiences.map((e) => e.title.toUpperCase()));
   html = html.replace(/data-exp="([^"]*)"/g, (_, name: string) => (published.has(name) ? "" : "hidden"));
   if (s.home_notice) html = html.replace(/<body[^>]*>/, (tag) => `${tag}<p style="margin:0;padding:8px 16px;background:#000;color:#fff;text-align:center;font:600 13px/1.4 sans-serif">${esc(s.home_notice)}</p>`);
-  const blocks: Record<string, string> = { scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faq(c) };
+  const blocks: Record<string, string> = { scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faq(c), mobileHtml: renderMobile(c, values) };
   return html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => blocks[key] ?? esc(values[key] ?? ""));
 }

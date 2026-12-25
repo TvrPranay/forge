@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { notFound, useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { MobileDock, type DockItem } from "@ui/components/mobile/MobileDock";
 import { useSignOut, type User } from "@data/services/session";
 import { EmptyState } from "@ui/components/common/States";
 import { RequireUser } from "@ui/layouts/RequireUser";
@@ -58,6 +59,10 @@ function Body({ slug, caps }: { slug: string; caps: string[] }) {
   }
 }
 
+const href = (slug: string) => (slug ? `/admin/${slug}` : "/admin");
+const SHORTCUTS: Record<string, Omit<DockItem, "href">> = { "": { label: "Overview", icon: "grid" }, teams: { label: "Teams", icon: "team" }, checkin: { label: "Check-in", icon: "scan", main: true },
+  submissions: { label: "Projects", icon: "send" }, evaluation: { label: "Scores", icon: "star" }, event: { label: "Event", icon: "calendar" } };
+
 function Console({ user }: { user: User }) {
   const slug = (useParams<{ section?: string[] }>().section ?? []).join("/");
   const section = SECTIONS.find((s) => s.slug === slug);
@@ -81,6 +86,9 @@ function Console({ user }: { user: User }) {
           {caps.includes("teams.view") && slug === "" && <form role="search" className="fx-filters-row" onSubmit={(e) => { e.preventDefault(); router.push(`/admin/teams?q=${encodeURIComponent(q)}`); }}><input type="search" aria-label="Find a team" placeholder="Find a team…" value={q} onChange={(e) => setQ(e.target.value)} /><button className="fx-btn">Search</button></form>}</div>
         {allowed ? <Body key={slug} slug={slug} caps={caps} /> : <div className="fx-pad"><EmptyState title="Your role has no access to this area" /></div>}
       </main>
+      <MobileDock label="Administration shortcuts" note={`${user.full_name || user.email} • ${user.role.replace(/_/g, " ")}`} onSignOut={signOut}
+        items={visible.filter((s) => SHORTCUTS[s.slug]).slice(0, 4).map((s) => ({ href: href(s.slug), ...SHORTCUTS[s.slug]! }))}
+        more={visible.map((s) => [href(s.slug), s.label] as const)} />
     </div>
   );
 }

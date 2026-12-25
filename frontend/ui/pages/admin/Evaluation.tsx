@@ -62,10 +62,10 @@ export function EvaluationDetail({ id, capabilities, back }: { id: string; capab
 
       <div className="fx-table"><table>
         <thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">Max</th><th scope="col">AI (suggested)</th>{d.assignments.map((a) => <th key={a.id} scope="col">{a.judge}</th>)}</tr></thead>
-        <tbody>{d.rubric.map((c) => <tr key={c.id}><td><b>{c.name}</b><br /><span className="fx-muted">{c.description}</span></td><td>{Number(c.weight)}%</td><td>{c.max_score}</td>
-          <td className="fx-orange">{latest?.report?.criteria.find((x) => x.criterion_id === c.id)?.suggested_score ?? "—"}</td>
-          {d.assignments.map((a) => <td key={a.id} title={a.evaluation?.scores[c.id]?.comment}>{a.evaluation?.scores[c.id]?.score ?? "—"}</td>)}</tr>)}
-          <tr><td><b>Total (out of 100)</b></td><td /><td /><td className="fx-orange">{n(latest?.score)}</td>{d.assignments.map((a) => <td key={a.id}>{n(a.evaluation?.total)}</td>)}</tr></tbody>
+        <tbody>{d.rubric.map((c) => <tr key={c.id}><td><b>{c.name}</b><br /><span className="fx-muted">{c.description}</span></td><td data-label="Weight">{Number(c.weight)}%</td><td data-label="Max">{c.max_score}</td>
+          <td data-label="AI (suggested)" className="fx-orange">{latest?.report?.criteria.find((x) => x.criterion_id === c.id)?.suggested_score ?? "—"}</td>
+          {d.assignments.map((a) => <td key={a.id} data-label={a.judge} title={a.evaluation?.scores[c.id]?.comment}>{a.evaluation?.scores[c.id]?.score ?? "—"}</td>)}</tr>)}
+          <tr><td><b>Total (out of 100)</b></td><td /><td /><td data-label="AI (suggested)" className="fx-orange">{n(latest?.score)}</td>{d.assignments.map((a) => <td key={a.id} data-label={a.judge}>{n(a.evaluation?.total)}</td>)}</tr></tbody>
       </table></div>
 
       <h3>Judges</h3>

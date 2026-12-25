@@ -23,6 +23,7 @@ export function Directory({ config, canExport, open, initial = {} }: { config: C
   const [page, setPage] = useState(1);
   const search = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
   const query = useQuery({ queryKey: ["directory", config.kind, search, page], queryFn: () => get<{ rows: Row[]; total: number; page_size: number }>(`/manage/directory/${config.kind}?${search}&page=${page}`), placeholderData: (p) => p });
+  const l = (key: string) => config.columns.find(([k]) => k === key)?.[1];
   const set = (name: string, value: string) => { setParams({ ...params, [name]: value }); setPage(1); };
   const data = query.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
@@ -40,7 +41,7 @@ export function Directory({ config, canExport, open, initial = {} }: { config: C
         <>
           <div className="fx-table"><table>
             <thead><tr>{config.columns.map(([k, l]) => <th key={k} scope="col">{l}</th>)}{open && <th scope="col">Action</th>}</tr></thead>
-            <tbody>{data.rows.map((row) => <tr key={row.id}>{config.columns.map(([k]) => <td key={k} data-v={String(row[k])}>{cell(k, row[k])}</td>)}{open && <td><button className="fx-text" onClick={() => open(row)}>View details →</button></td>}</tr>)}</tbody>
+            <tbody>{data.rows.map((row) => <tr key={row.id}>{config.columns.map(([k]) => <td key={k} data-label={l(k)} data-v={String(row[k])}>{cell(k, row[k])}</td>)}{open && <td><button className="fx-text" onClick={() => open(row)}>View details →</button></td>}</tr>)}</tbody>
           </table></div>
           {data.rows.length === 0 && <p className="fx-muted fx-pad">No matching records.</p>}
           <div className="fx-pager"><button className="fx-text" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Previous</button><span>Page {page} of {pages} • {data.total} records</span><button className="fx-text" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next →</button></div>
