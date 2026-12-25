@@ -192,3 +192,5 @@ redirected in production.
     ├── ai-agent/        app/ (api, core, evaluator, models, tests)  main.py  requirements/
     ├── infrastructure/  docker/  nginx/  scripts/
     └── documentation/   api/  architecture/  database/  development/  security/
+
+- 25 December 2026: sponsors, FAQ and footer resized to fit one screen; FAQ opens one answer at a time; no sponsor is named as title partner until one is published in the admin portal.

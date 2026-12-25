@@ -48,11 +48,13 @@ export function sponsorsHtml(c: SiteContent) {
   const card = (s: (typeof co)[number] | null) => s
     ? `<article class="fb-co"><div class="fb-logo">${logo(s.logo_url, s.name)}</div><h3>${esc(s.name)}</h3><p>${esc(s.description || "Co-powered partner of FORGE 2027.")}</p>${safeUrl(s.website) ? `<a href="${esc(s.website)}" target="_blank" rel="noopener noreferrer">Visit website ↗</a>` : "<small>Co-powered partner</small>"}</article>`
     : `<a class="fb-co open" href="/contact#sponsorship"><div class="fb-logo"><b>+</b></div><h3>Partner slot open</h3><p>Co-powered partnership: track leadership, mentoring or an innovation track.</p><small>Claim this slot ↗</small></a>`;
-  // A title sponsor without an uploaded logo shows its name only once.
-  const mark = safeUrl(t?.logo_url) ? logo(t!.logo_url, t!.name) : !t || t.name.toLowerCase() === "teklozy" ? '<img src="/site/assets/img/teklozy.png" alt="Teklozy">' : "";
+  // Only a published title sponsor is ever named; the organiser is not assumed to be one.
+  const mark = t && safeUrl(t.logo_url) ? logo(t.logo_url, t.name) : "";
   const more = TIERS.map(([key, label]) => [label, by(key)] as const).filter(([, l]) => l.length);
   return `<div class="fb fb-sponsors">${title("05 — The partnership arena", "Only 3 partners. One powerful", "ecosystem.")}
-<article class="fb-title${mark ? "" : " solo"}">${mark ? `<div class="fb-logo">${mark}</div>` : ""}<div><small>Official title partner</small><h3>${esc(t?.name ?? "Teklozy")}</h3><p>${esc(t?.description || "Full title partnership, naming rights, opening ceremony keynote.")}</p></div></article>
+${t
+  ? `<article class="fb-title${mark ? "" : " solo"}">${mark ? `<div class="fb-logo">${mark}</div>` : ""}<div><small>Title partner</small><h3>${esc(t.name)}</h3><p>${esc(t.description || "Full title partnership, naming rights, opening ceremony keynote.")}</p></div></article>`
+  : `<a class="fb-title solo open" href="/contact#sponsorship"><div><small>Title partner</small><h3>Title partner slot open</h3><p>Full title partnership, naming rights, opening ceremony keynote. Claim this slot ↗</p></div></a>`}
 <div class="fb-cos">${slots.map(card).join("")}</div>
 ${more.map(([label, l]) => `<div class="fb-tier"><small>${label}</small>${l.map((s) => `<span>${esc(s.name)}</span>`).join("")}</div>`).join("")}
 <div class="fb-acts"><a class="fb-btn" href="/contact#sponsorship">Become a partner →</a><a class="fb-link" href="/contact#sponsorship">Request the sponsorship deck ↗</a><a class="fb-link" href="/contact#stall">Enquire about a stall ↗</a></div></div>`;
@@ -62,7 +64,7 @@ ${more.map(([label, l]) => `<div class="fb-tier"><small>${label}</small>${l.map(
 export function faqHtml(c: SiteContent, uid: string) {
   const list = c.faqs.slice(0, 6);
   return `<div class="fb fb-faq" data-chat><div class="fb-faqhead"><h2 class="fb-h">Got a question? <b>Just ask.</b></h2><p>Pick a question and FORGE answers, like a chat.</p><hr><p>Still stuck?<br><a href="/contact">Contact the organisers →</a></p><a class="fb-link" href="/faq">All questions ↗</a></div>
-<div class="fb-thread">${list.length ? list.map((f, i) => `<div class="fb-turn${i < 2 ? " on" : ""}"><button type="button" class="fb-q" aria-expanded="${i < 2}" aria-controls="${uid}-a${i}"><i aria-hidden="true"></i><span>${esc(f.question)}</span></button><div class="fb-a" id="${uid}-a${i}" aria-live="polite"><em aria-hidden="true">F</em><p>${esc(f.answer)}</p><u aria-hidden="true"><s></s><s></s><s></s></u></div></div>`).join("") : '<p class="fb-empty">Answers will be published soon.</p>'}</div></div>`;
+<div class="fb-thread">${list.length ? list.map((f, i) => `<div class="fb-turn${i ? "" : " on"}"><button type="button" class="fb-q" aria-expanded="${!i}" aria-controls="${uid}-a${i}"><i aria-hidden="true"></i><span>${esc(f.question)}</span></button><div class="fb-a" id="${uid}-a${i}" aria-live="polite"><em aria-hidden="true">F</em><p>${esc(f.answer)}</p><u aria-hidden="true"><s></s><s></s><s></s></u></div></div>`).join("") : '<p class="fb-empty">Answers will be published soon.</p>'}</div></div>`;
 }
 
 /* ---------- Footer: five filled pillars ---------- */
@@ -83,5 +85,8 @@ export function footerHtml(s: Settings = {}) {
     ["FORGE 2027", [text("Edition 01 • Powered by Teklozy"), text(String(s.venue || (s.city ? `Offline venue, ${String(s.city)}` : "Venue to be announced"))),
       ...([["/legal/privacy", "Privacy Policy"], ["/legal/terms", "Terms & Conditions"], ["/legal/refunds", "Refunds & Cancellation"]] as Link[]).map(link)]],
   ];
-  return `<div class="fb-foot">${cols.map(([name, rows], i) => `<div class="fb-col c${i}"><h2>${name}</h2><nav aria-label="${name}">${rows.join("")}</nav><svg viewBox="0 0 100 180" preserveAspectRatio="none" aria-hidden="true"><text x="2" y="178" textLength="96" lengthAdjust="spacingAndGlyphs">${"FORGE"[i]}</text></svg></div>`).join("")}</div>`;
+  const columns = cols.map(([name, rows], i) => `<div class="fb-col c${i}"><h2>${name}</h2><nav aria-label="${name}">${rows.join("")}</nav></div>`).join("");
+  // The letters have a row of their own, so all five share one top and one baseline.
+  const word = [..."FORGE"].map((l, i) => `<div class="fb-letter c${i}" aria-hidden="true"><svg viewBox="0 -12 100 176" preserveAspectRatio="none"><text x="2" y="158" textLength="96" lengthAdjust="spacingAndGlyphs">${l}</text></svg></div>`).join("");
+  return `<div class="fb-foot">${columns}${word}</div>`;
 }

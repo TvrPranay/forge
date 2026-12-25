@@ -7,14 +7,14 @@ type Faq = { id: string; question: string; answer: string };
 
 /** Questions and answers laid out as a conversation. Tapping a question types out its reply. */
 export function FaqChat({ faqs }: { faqs: Faq[] }) {
-  const [open, setOpen] = useState<string[]>(() => faqs.slice(0, 2).map((f) => f.id));
+  const [open, setOpen] = useState<string[]>(() => faqs.slice(0, 1).map((f) => f.id));
   const [typing, setTyping] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const toggle = (id: string) => {
     const opening = !open.includes(id);
-    setOpen(opening ? [...open, id] : open.filter((x) => x !== id));
+    setOpen(opening ? [id] : []);
     clearTimeout(timer.current);
     setTyping(opening && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? id : "");
     timer.current = setTimeout(() => setTyping(""), 650);

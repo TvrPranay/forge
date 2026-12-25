@@ -6,6 +6,7 @@
     box.classList.add('js');
     box.querySelectorAll('.fb-q').forEach(q => q.addEventListener('click', () => {
       const turn = q.parentElement, open = !turn.classList.contains('on');
+      if (open) box.querySelectorAll('.fb-turn.on').forEach(other => { other.classList.remove('on', 'typing'); clearTimeout(other.timer); other.querySelector('.fb-q').setAttribute('aria-expanded', false); });
       turn.classList.toggle('on', open); q.setAttribute('aria-expanded', open);
       clearTimeout(turn.timer); turn.classList.remove('typing');
       if (!open || still) return;
