@@ -91,7 +91,7 @@ ${s.benefits ? `<p class="m-empty">${esc(s.benefits)}</p>` : ""}</section>
 <a class="m-btn dark" href="/register">Register your team →</a><a class="m-more" href="/faq">Explore participant information →</a></section>
 </main>
 
-<footer>${footerHtml(s)}</footer>
+<footer>${footerHtml(s, "m")}</footer>
 
 <nav class="m-dock" aria-label="Quick navigation"><a href="#m-top" data-s="m-top">Home</a><a href="#m-schedule" data-s="m-schedule">Schedule</a><a class="m-go" href="/register">Register</a><a href="#m-prizes" data-s="m-prizes">Prizes</a><button type="button" class="m-open" aria-haspopup="dialog">Menu</button></nav>
 </div>`;

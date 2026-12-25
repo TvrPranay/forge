@@ -348,3 +348,22 @@
   .fb-faq .fb-q span{padding-block:calc(var(--u)*1.65)}
 }
 @media(max-width:899px) and (max-height:700px){.fb-col{padding-block:4px}}
+
+/* Phone footer: tap to open */
+.fb-tab{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.fb-col h2 label{display:block}
+@media(min-width:900px){.fb-tab{display:none}.fb-col h2 label{pointer-events:none}}
+@media(max-width:899px){
+  .fb-foot>.fb-col{display:block;position:relative;padding:0 16px}
+  .fb-foot>.fb-col h2{font-size:clamp(22px,7vw,30px);padding:0}
+  .fb-foot>.fb-col h2 label{display:flex;align-items:center;gap:16px;height:clamp(62px,11svh,86px);cursor:pointer}
+  .fb-foot>.fb-col h2 label span{flex:1}
+  .fb-foot>.fb-col h2 label::after{content:"+";font:400 28px/1 var(--fs)}
+  .fb-foot>.fb-col .fb-tab:checked~h2 label::after{content:"–"}
+  .fb-tab:focus-visible~h2{outline:3px solid var(--c);outline-offset:-3px}
+  .fb-foot>.c2 .fb-tab:focus-visible~h2{outline-color:var(--n)}
+  .fb-foot>.fb-col .fb-side{display:block;width:44px;height:calc(100% - 14px);padding:0;flex:none}
+  .fb-foot>.fb-col nav{padding-bottom:12px}
+  .fb-foot>.fb-col .fb-tab:not(:checked)~nav{display:none}
+  .fb-foot>.fb-col nav>*{min-height:clamp(36px,5.6svh,44px);padding:3px 0;font-size:13.5px}
+}

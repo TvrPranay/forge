@@ -69,7 +69,7 @@ export function faqHtml(c: SiteContent, uid: string) {
 
 /* ---------- Footer: five filled pillars ---------- */
 type Link = readonly [string, string];
-export function footerHtml(s: Settings = {}) {
+export function footerHtml(s: Settings = {}, uid = "site") {
   const url = (k: string) => safeUrl(s[k]);
   const social = ([["instagram_url", "Instagram"], ["linkedin_url", "LinkedIn"], ["whatsapp_url", "WhatsApp Community"]] as const).filter(([k]) => url(k)).map(([k, l]) => [url(k), l] as Link);
   const start = String(s.start_date ?? EVENT.dates.start), end = String(s.end_date ?? EVENT.dates.end);
@@ -85,7 +85,8 @@ export function footerHtml(s: Settings = {}) {
     ["FORGE 2027", [text("Edition 01 • Powered by Teklozy"), text(String(s.venue || (s.city ? `Offline venue, ${String(s.city)}` : "Venue to be announced"))),
       ...([["/legal/privacy", "Privacy Policy"], ["/legal/terms", "Terms & Conditions"], ["/legal/refunds", "Refunds & Cancellation"]] as Link[]).map(link)]],
   ];
-  const columns = cols.map(([name, rows], i) => `<div class="fb-col c${i}"><h2>${name}</h2><nav aria-label="${name}">${rows.join("")}</nav><svg class="fb-side" viewBox="0 -8 100 194" preserveAspectRatio="none" aria-hidden="true"><text x="2" y="178" textLength="96" lengthAdjust="spacingAndGlyphs">${"FORGE"[i]}</text></svg></div>`).join("");
+  // Phones open one group at a time using radio buttons (no script needed); desktop shows every group.
+  const columns = cols.map(([name, rows], i) => `<div class="fb-col c${i}"><input class="fb-tab" type="radio" name="fb-${uid}" id="fb-${uid}-${i}"${i ? "" : " checked"}><h2><label for="fb-${uid}-${i}"><svg class="fb-side" viewBox="0 -30 100 212" preserveAspectRatio="none" aria-hidden="true"><text x="2" y="178" textLength="96" lengthAdjust="spacingAndGlyphs">${"FORGE"[i]}</text></svg><span>${name}</span></label></h2><nav aria-label="${name}">${rows.join("")}</nav></div>`).join("");
   // The letters have a row of their own, so all five share one top and one baseline.
   const word = [..."FORGE"].map((l, i) => `<div class="fb-letter c${i}" aria-hidden="true"><svg viewBox="0 -30 100 194" preserveAspectRatio="none"><text x="2" y="158" textLength="96" lengthAdjust="spacingAndGlyphs">${l}</text></svg></div>`).join("");
   return `<div class="fb-foot">${columns}${word}</div>`;

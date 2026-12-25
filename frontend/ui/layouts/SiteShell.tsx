@@ -18,7 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <details className="fx-menu"><summary aria-label="Menu">Menu</summary><nav aria-label="Mobile">{links}<Link href="/login">Participant login</Link></nav></details>
       </header>
       <main>{children}</main>
-      <footer dangerouslySetInnerHTML={{ __html: footerHtml() }} />
+      <footer dangerouslySetInnerHTML={{ __html: footerHtml({}, "site") }} />
       <MobileDock label="Quick navigation" items={[{ href: "/schedule", label: "Schedule", icon: "calendar" }, { href: "/prizes", label: "Prizes", icon: "trophy" }, { href: "/register", label: "Register", icon: "send", main: true }, { href: "/faq", label: "FAQ", icon: "help" }]}
         more={[["/", "Home"], ...NAV, ["/login", "Participant login"]]} />
     </>

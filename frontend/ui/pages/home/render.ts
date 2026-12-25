@@ -54,6 +54,6 @@ export async function renderHome(c: SiteContent, siteUrl: string) {
     siteUrl,
   };
   if (s.home_notice) html = html.replace(/<body[^>]*>/, (tag) => `${tag}<p style="margin:0;padding:8px 16px;background:#000;color:#fff;text-align:center;font:600 13px/1.4 sans-serif">${esc(s.home_notice)}</p>`);
-  const blocks: Record<string, string> = { scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faqHtml(c, "d-faq"), beyondHtml: beyondHtml(c, "d-exp"), sponsorsHtml: sponsorsHtml(c), footerHtml: footerHtml(c.settings), mobileHtml: renderMobile(c, values) };
+  const blocks: Record<string, string> = { scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faqHtml(c, "d-faq"), beyondHtml: beyondHtml(c, "d-exp"), sponsorsHtml: sponsorsHtml(c), footerHtml: footerHtml(c.settings, "d"), mobileHtml: renderMobile(c, values) };
   return html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => blocks[key] ?? esc(values[key] ?? ""));
 }
