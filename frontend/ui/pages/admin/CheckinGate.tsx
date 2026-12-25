@@ -13,7 +13,7 @@ export function CheckinGate() {
     <RequireUser staff>
       {(user) => (
         <main>
-          <div className="fx-phead"><p className="fx-mono">FORGE 2027 {"//"} <Link href="/admin">Admin</Link></p><h1>Check-in</h1></div>
+          <div className="fx-phead"><p className="fx-mono">FORGE 2027 • <Link href="/admin">Admin</Link></p><h1>Check-in</h1></div>
           {user.capabilities.includes("checkin.manage") ? <CheckinDesk /> : <div className="fx-pad"><EmptyState title="Your role cannot check participants in" /></div>}
         </main>
       )}

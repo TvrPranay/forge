@@ -7,7 +7,7 @@ export function AuthFrame({ title, accent, tag, aside, children }: {
   return (
     <div className="fx-auth">
       <header>
-        <Link href="/" className="fx-logo">FORGE 2027 {"//"} EDITION 01</Link>
+        <Link href="/" className="fx-logo">FORGE 2027 • EDITION 01</Link>
         <span className="fx-by">• Powered by <b>Teklozy</b></span>
         <span className="fx-aside">{aside}</span>
       </header>

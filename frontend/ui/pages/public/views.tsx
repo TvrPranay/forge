@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { inr, longDate, safeUrl, time } from "@data/constants/format";
 import type { SiteContent } from "@data/services/publicContent";
 import { Fold } from "@ui/components/mobile/Fold";
+import { sponsorsHtml } from "@ui/components/blocks/html";
+import { FaqChat } from "@ui/components/blocks/FaqChat";
 import { Gallery } from "./Gallery";
 import { EnquiryForm } from "./EnquiryForm";
 import { Hero, Pending, Prose, Section } from "./parts";
@@ -41,7 +42,6 @@ export function Experience({ site }: P) {
     {site.settings.meals && <Section title="Meals and facilities"><Prose text={String(site.settings.meals)} /></Section>}
   </>);
 }
-const TIERS = [["title", "Title sponsor"], ["co_powered", "Co-powered sponsors"], ["technology", "Technology partners"], ["associate", "Associate partners"], ["community", "Community partners"], ["media", "Media partners"]] as const;
 const Listing = ({ name, logo, website, text }: { name: string; logo: string; website: string; text?: string }) => (
   <article>
     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -51,11 +51,7 @@ const Listing = ({ name, logo, website, text }: { name: string; logo: string; we
   </article>
 );
 export function Sponsors({ site }: P) {
-  return (<><Hero kicker="The partnership arena" title="Great partners." accent="Greater possibilities." />
-    {TIERS.map(([tier, label], i) => { const list = site.sponsors.filter((x) => x.tier === tier); return <Fold key={tier} open={list.length > 0 || i === 0} no={String(i + 1).padStart(2, "0")} title={label}>
-      {list.length ? <div className="fx-cards">{list.map((x) => <Listing key={x.id} name={x.name} logo={x.logo_url} website={x.website} />)}</div> : <Pending />}</Fold>; })}
-    <div className="fx-section fx-single"><Link className="fx-cta fx-auto" href="/contact#sponsorship">Sponsor FORGE <i>→</i></Link> <Link className="fx-cta fx-auto" href="/contact#stall">Book a stall <i>→</i></Link></div>
-  </>);
+  return <div dangerouslySetInnerHTML={{ __html: sponsorsHtml(site) }} />;
 }
 export function Startups({ site }: P) {
   return (<><Hero kicker="Startup & industry showcase" title="Meet the" accent="builders." />
@@ -64,12 +60,9 @@ export function Startups({ site }: P) {
 export function GalleryView({ site }: P) {
   return (<><Hero kicker="The event archive" title="The moments." accent="The people." /><div className="fx-section fx-single"><Gallery albums={site.gallery} /></div></>);
 }
-const CATEGORIES = [["registration", "Registration"], ["experience", "Event experience"], ["travel", "Travel and facilities"], ["prizes", "Prizes and recognition"], ["rules", "Rules and submissions"]] as const;
 const DETAILS = [["venue", "Venue"], ["directions", "Directions"], ["reporting", "Reporting instructions"], ["accommodation", "Fresh-up and accommodation"], ["meals", "Food"], ["transport", "Transportation"], ["what_to_bring", "What to bring"], ["emergency_contacts", "Emergency contacts"]] as const;
 export function Faq({ site }: P) {
-  return (<><Hero kicker="Information centre" title="Everything you" accent="need to know." />
-    {CATEGORIES.map(([key, label], i) => { const list = site.faqs.filter((f) => f.category === key); return <Fold key={key} open={i === 0} no={String(i + 1).padStart(2, "0")} title={label}>
-      {list.map((f) => <details key={f.id} className="fx-faq"><summary>{f.question}</summary><p>{f.answer}</p></details>)}{!list.length && <Pending>Answers will be published soon.</Pending>}</Fold>; })}
+  return (<><FaqChat faqs={site.faqs} />
     <Fold title="Venue and facilities"><dl className="fx-dl">{DETAILS.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{site.settings[key] ? String(site.settings[key]) : <span className="fx-muted">To be confirmed</span>}</dd></div>)}</dl></Fold>
   </>);
 }

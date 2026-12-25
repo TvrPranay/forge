@@ -76,13 +76,13 @@ function Console({ user }: { user: User }) {
   return (
     <div className="fx-admin">
       <aside>
-        <Link href="/" className="fx-logo">FORGE 2027<br />{"//"} Edition 01</Link><p className="fx-mono">Powered by Teklozy</p>
+        <Link href="/" className="fx-logo">FORGE 2027<br />Edition 01</Link><p className="fx-mono">Powered by Teklozy</p>
         <nav aria-label="Administration">{visible.map((s) => <Link key={s.label} href={s.slug ? `/admin/${s.slug}` : "/admin"} aria-current={s.slug === slug ? "page" : undefined}>{s.label}</Link>)}</nav>
         <p className="fx-mono">{user.full_name || user.email}<br />{user.role.replace(/_/g, " ")}</p>
         <button className="fx-btn" onClick={() => signOut()}>Logout ↗</button>
       </aside>
       <main>
-        <div className="fx-phead"><p className="fx-mono">Administration module {"//"} {section.label}</p><h1><span className="fx-mask" key={slug}><span>{section.title}</span></span></h1>
+        <div className="fx-phead"><p className="fx-mono">Administration module • {section.label}</p><h1><span className="fx-mask" key={slug}><span>{section.title}</span></span></h1>
           {caps.includes("teams.view") && slug === "" && <form role="search" className="fx-filters-row" onSubmit={(e) => { e.preventDefault(); router.push(`/admin/teams?q=${encodeURIComponent(q)}`); }}><input type="search" aria-label="Find a team" placeholder="Find a team…" value={q} onChange={(e) => setQ(e.target.value)} /><button className="fx-btn">Search</button></form>}</div>
         {allowed ? <Body key={slug} slug={slug} caps={caps} /> : <div className="fx-pad"><EmptyState title="Your role has no access to this area" /></div>}
       </main>

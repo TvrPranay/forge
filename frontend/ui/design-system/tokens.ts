@@ -1,7 +1,7 @@
 /** Values needed in TypeScript. CSS tokens live in tokens.css; keep the two in step (tested). */
 export const colors = {
-  white: "#ffffff", black: "#111113", orange: "#f46a1b", grey: "#6b6d73",
-  surface: "#f7f7f8", border: "#d9dadd",
+  white: "#ffffff", black: "#0f1a33", orange: "#08b3d6", grey: "#6b6d73",
+  surface: "#fbfaf6", border: "#d8d5ca",
   success: "#1f7a4d", warning: "#9a6400", error: "#b3261e",
 } as const;
 

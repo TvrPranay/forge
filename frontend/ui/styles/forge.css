@@ -280,3 +280,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .fx-verdict[data-ok="false"] { border-color: var(--color-orange); }
 .fx-verdict h2 { font-size: clamp(2rem, 8vw, 3rem); }
 .fx-verdict .fx-cta { min-height: 3.5rem; }
+
+/* Theme: warm paper page, navy actions, cyan accent */
+.fx-nav { background: #f4f2ea; }
+.fx-btn.fx-solid { background: var(--color-orange); border-color: var(--color-orange); color: var(--color-black); }
+.fx-auth, .fx-shell { background: #f4f2ea; }

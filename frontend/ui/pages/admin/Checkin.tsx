@@ -66,7 +66,7 @@ export function CheckinDesk() {
         <div className="fx-verdict" data-ok={person.eligible}>
           <p className="fx-mono">{person.checked_in_at ? "Already checked in" : person.eligible ? "Eligible to enter" : "Do not admit"}</p>
           <h2>{person.name}</h2>
-          <p className="fx-mono">{person.participant_id} {"//"} {person.team} ({person.team_code}){person.leader ? " // Team leader" : ""}<br />{[person.college, person.course].filter(Boolean).join(" // ")}</p>
+          <p className="fx-mono">{person.participant_id} • {person.team} ({person.team_code}){person.leader ? " • Team leader" : ""}<br />{[person.college, person.course].filter(Boolean).join(" • ")}</p>
           {person.problems.map((p) => <p key={p} className="fx-error">{p}</p>)}
           {person.checked_in_at ? (
             <>

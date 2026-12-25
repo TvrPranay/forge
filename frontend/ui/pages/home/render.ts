@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { eventDates, inr, longDate, safeUrl, time } from "@data/constants/format";
 import type { SiteContent } from "@data/services/publicContent";
 import { renderMobile } from "./mobile";
+import { beyondHtml, faqHtml, footerHtml, sponsorsHtml } from "@ui/components/blocks/html";
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -16,7 +17,7 @@ function schedule(c: SiteContent) {
     ? `<div class="fx-days">${days.map((day, i) => `<div><h3>Day 0${i + 1} — ${esc(longDate(day))}</h3><ol>${c.schedule.filter((s) => s.day === day).map((s) =>
         `<li><time>${esc(time(s.starts_at) || "TBA")}${s.ends_at ? ` – ${esc(time(s.ends_at))}` : ""}</time><b>${esc(s.title)}</b><p>${esc(s.description)}</p><small>${esc(s.location)}</small></li>`).join("")}</ol></div>`).join("")}</div>`
     : `<p class="fx-empty">The detailed schedule will be published here once the organising team confirms it.</p>`;
-  return `<div class="fx-flow">${head("04 // The 24-hour schedule", "24 hours.", "One continuous build.")}${body}<a class="fx-a" href="/schedule">Full schedule →</a></div>`;
+  return `<div class="fx-flow">${head("04 — The 24-hour schedule", "24 hours.", "One continuous build.")}${body}<a class="fx-a" href="/schedule">Full schedule →</a></div>`;
 }
 
 function gallery(c: SiteContent) {
@@ -30,12 +31,7 @@ function gallery(c: SiteContent) {
           : `<a class="fx-vid" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${img}<b>▶ ${esc(m.caption)}</b></a>`;
       }).join("")}</div>`
     : `<p class="fx-empty">Photos and films from FORGE 2027 will appear here.</p>`;
-  return `<div class="fx-flow">${head("06 // The event archive", "The moments.", "The people. The build.")}${body}<a class="fx-a" href="/gallery">View all gallery →</a></div>`;
-}
-
-function faq(c: SiteContent) {
-  return `<div class="fx-flow">${head("07 // Participant information", "Everything you", "need to know.")}<div class="fx-faqs">${c.faqs.slice(0, 6).map((f) =>
-    `<details><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join("")}</div><a class="fx-a" href="/faq">All information →</a></div>`;
+  return `<div class="fx-flow">${head("06 — The event archive", "The moments.", "The people. The build.")}${body}<a class="fx-a" href="/gallery">View all gallery →</a></div>`;
 }
 
 export async function renderHome(c: SiteContent, siteUrl: string) {
@@ -47,8 +43,8 @@ export async function renderHome(c: SiteContent, siteUrl: string) {
   const total = num("prize_first_inr") + num("prize_second_inr") + num("prize_third_inr");
   const values: Record<string, string> = {
     dates, team: `${num("team_min")}–${num("team_max")}`, fee: inr(num("fee_inr")),
-    venueLine: String(s.venue ?? (city ? `OFFLINE VENUE / ${city.toUpperCase()}` : "VENUE TO BE ANNOUNCED")),
-    cityDot: city ? `${city.toUpperCase()} • ` : "", citySlash: city ? `// ${city.toUpperCase()}` : "",
+    venueLine: String(s.venue ?? (city ? `OFFLINE VENUE, ${city.toUpperCase()}` : "VENUE TO BE ANNOUNCED")),
+    cityDot: city ? `${city.toUpperCase()} • ` : "", citySlash: city ? `• ${city.toUpperCase()}` : "",
     p1: inr(num("prize_first_inr")), p2: inr(num("prize_second_inr")), p3: inr(num("prize_third_inr")), total: inr(total),
     p1N: String(num("prize_first_inr")), p2N: String(num("prize_second_inr")), p3N: String(num("prize_third_inr")), totalN: String(total),
     enrolment: s.registration_open ? "ENROLMENT OPEN" : "REGISTRATION OPENS SOON",
@@ -56,24 +52,8 @@ export async function renderHome(c: SiteContent, siteUrl: string) {
     pageTitle: "FORGE 2027 — National Technology Hackathon",
     description: `24-hour offline hackathon, ${dates}. Powered by Teklozy.`,
     siteUrl,
-    title1: "TITLE SPONSOR", title2: "OPPORTUNITY",
   };
-  for (const [prefix, tier] of [["co", "co_powered"], ["tech", "technology"], ["assoc", "associate"], ["comm", "community"], ["media", "media"]] as const) {
-    const list = c.sponsors.filter((x) => x.tier === tier);
-    for (let i = 1; i <= 3; i++) values[`${prefix}${i}`] = list[i - 1]?.name ?? `${tier.replace("_", "-").toUpperCase()} PARTNER 0${i}`;
-  }
-  const title = c.sponsors.find((x) => x.tier === "title");
-  if (title) Object.assign(values, { title1: title.name, title2: "TITLE SPONSOR" });
-  // Community links exist only when an official URL has been confirmed.
-  for (const key of ["instagram_url", "linkedin_url", "whatsapp_url"]) {
-    const url = safeUrl(s[key]);
-    if (url) values[key] = url;
-    else html = html.replace(new RegExp(`<a [^>]*href="\\{\\{${key}\\}\\}"[\\s\\S]*?</a>`, "g"), "");
-  }
-  // Experiences removed or unpublished by the organiser disappear from the page.
-  const published = new Set(c.experiences.map((e) => e.title.toUpperCase()));
-  html = html.replace(/data-exp="([^"]*)"/g, (_, name: string) => (published.has(name) ? "" : "hidden"));
   if (s.home_notice) html = html.replace(/<body[^>]*>/, (tag) => `${tag}<p style="margin:0;padding:8px 16px;background:#000;color:#fff;text-align:center;font:600 13px/1.4 sans-serif">${esc(s.home_notice)}</p>`);
-  const blocks: Record<string, string> = { scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faq(c), mobileHtml: renderMobile(c, values) };
+  const blocks: Record<string, string> = { scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faqHtml(c, "d-faq"), beyondHtml: beyondHtml(c, "d-exp"), sponsorsHtml: sponsorsHtml(c), footerHtml: footerHtml(c.settings), mobileHtml: renderMobile(c, values) };
   return html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => blocks[key] ?? esc(values[key] ?? ""));
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { footerHtml } from "@ui/components/blocks/html";
 import { MobileDock } from "@ui/components/mobile/MobileDock";
 
 const NAV = [["/about", "About"], ["/schedule", "Schedule"], ["/prizes", "Prizes"], ["/experience", "Experience"], ["/sponsors", "Sponsors"], ["/startups", "Startups"], ["/gallery", "Gallery"], ["/faq", "FAQ"], ["/contact", "Contact"]] as const;
@@ -17,10 +18,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <details className="fx-menu"><summary aria-label="Menu">Menu</summary><nav aria-label="Mobile">{links}<Link href="/login">Participant login</Link></nav></details>
       </header>
       <main>{children}</main>
-      <footer className="fx-footer"><b className="fx-logo">FORGE 2027 {"//"} Edition 01</b>
-        <nav aria-label="Legal"><Link href="/legal/privacy">Privacy</Link><Link href="/legal/terms">Terms</Link><Link href="/legal/refunds">Refunds</Link><Link href="/contact">Contact</Link></nav>
-        <small>© 2027 FORGE. Powered by Teklozy.</small>
-      </footer>
+      <footer dangerouslySetInnerHTML={{ __html: footerHtml() }} />
       <MobileDock label="Quick navigation" items={[{ href: "/schedule", label: "Schedule", icon: "calendar" }, { href: "/prizes", label: "Prizes", icon: "trophy" }, { href: "/register", label: "Register", icon: "send", main: true }, { href: "/faq", label: "FAQ", icon: "help" }]}
         more={[["/", "Home"], ...NAV, ["/login", "Participant login"]]} />
     </>

@@ -8,7 +8,7 @@ export const siteSchema = z.object({
   schedule: item({ id: z.string(), day: z.string(), starts_at: z.string().nullable(), ends_at: z.string().nullable(), title: z.string(), description: z.string(), location: z.string() }),
   faqs: item({ id: z.string(), category: z.string(), question: z.string(), answer: z.string() }),
   experiences: item({ id: z.string(), title: z.string(), summary: z.string(), is_guaranteed: z.boolean() }),
-  sponsors: item({ id: z.string(), name: z.string(), tier: z.string(), logo_url: z.string(), website: z.string() }),
+  sponsors: item({ id: z.string(), name: z.string(), tier: z.string(), description: z.string().default(""), logo_url: z.string(), website: z.string() }),
   showcase: item({ id: z.string(), name: z.string(), description: z.string(), logo_url: z.string(), website: z.string() }),
   gallery: item({ id: z.string(), title: z.string(), event: z.string(), year: z.number(), items: item({ id: z.string(), kind: z.string(), url: z.string(), thumbnail_url: z.string(), caption: z.string() }) }),
 });

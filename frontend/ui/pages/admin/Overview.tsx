@@ -27,7 +27,7 @@ export function Overview() {
       <div className="fx-stats">{CARDS.filter(([k]) => k in stats).map(([k, text, to]) => <Link key={k} href={`/admin/${to}`}><span>{text}</span><b>{k === "amount_inr" ? `₹${stats[k]!.toLocaleString("en-IN")}` : stats[k]}</b></Link>)}
         <div><span>Active announcements</span><b>{active_announcements}</b></div></div>
       <section className="fx-pad">
-        <h2>01 {"//"} What needs your attention</h2>
+        <h2>01 • What needs your attention</h2>
         <ul className="fx-list">{ATTENTION.filter(([k]) => k in stats).map(([k, text, to]) => <li key={k}><Link className="fx-line fx-rowlink" href={`/admin/${to}`}><b className="fx-attention">{String(stats[k]).padStart(2, "0")}</b><span>{text}</span><em data-on={!stats[k] || undefined}>{stats[k] ? "Review →" : "Clear"}</em></Link></li>)}</ul>
       </section>
       <div className="fx-three">

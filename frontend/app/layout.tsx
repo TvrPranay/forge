@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "FORGE 2027 / Edition 01", template: "%s · FORGE 2027" },
   description: "National technology hackathon. Powered by Teklozy.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f4f2ea" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

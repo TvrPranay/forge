@@ -9,6 +9,17 @@ Status key: **T** completed and tested · **U** implemented but not fully tested
 **N** not implemented · **B** blocked by an external dependency · **C** requires organiser confirmation.
 "Tested" means automated tests or the local browser run, not real-world use.
 
+## New theme (25 December 2026, replaces the orange and black design)
+
+- Warm off-white page, navy headlines and buttons, cyan accent. Orange is used only in the "Beyond the build" drawings.
+- "//" separators removed. The staff sign-in link on the password page is removed; administrators type `/admin/login`.
+- "Beyond the build": tabs, one large card and three small cards, with moving drawings on a canvas (still when reduced motion is on).
+- Sponsors: title strip plus two co-powered cards. With no published sponsor it shows Teklozy as title partner and two "Partner slot open" cards. The "Only 3 partners" headline is fixed text in `frontend/ui/components/blocks/html.ts`; extra partner tiers are listed underneath.
+- FAQ: chat thread on the homepage and `/faq`. Footer: five pillars on the homepage and public pages, including the legal links.
+- Shared files: `frontend/ui/components/blocks/`, `frontend/public/site/css/blocks.css`, `frontend/public/site/js/blocks.js`.
+- Checked in headless Chromium at 1440 and 390 px widths, with the end-to-end journey, 6 frontend, 75 backend and 12 AI service tests passing. Not checked on real phones, Safari or Firefox.
+- `/experience` keeps its earlier layout in the new colours. The earlier screenshots and design references describe the old colours.
+
 ## A and B. Feature inventory and status
 Every API route is listed in `documentation/api/reference.md`; every table and relationship in
 `documentation/database/architecture.md`; every permission in `documentation/security/permissions.md`.
@@ -49,6 +60,26 @@ Every API route is listed in `documentation/api/reference.md`; every table and r
 | Deployment | — | dev and production Compose, TLS Nginx, backup and restore scripts | U: **never built or run** |
 | Security | — | see `SECURITY.md` | P: limitations listed there |
 | Testing | — | see section F | T |
+
+## Mobile experience (added 25 December 2026)
+
+Phones and small tablets (up to 899px) now have their own layouts. The mapping is in
+`documentation/development/mobile-experience.md`.
+
+Checked in headless Chromium with local test data:
+
+- 215 page views at 320, 360, 390, 430 and 768px: no horizontal overflow, no off-screen or clipped headings,
+  and no tap target under 40px (links inside running text are not counted).
+- Menus, tabs, accordions, swipe deck, photo viewer, dock, sheets and deep links: all interaction checks passed.
+- Full browser flow (admin login, submission, judging, check-in) passed on a rerun. The first run stopped because the
+  test's QR reader could not decode one generated code at its native size; the same image decoded when resized.
+- Desktop at 900, 1024 and 1440px: 129 screenshot pairs of old and new builds, identical (live countdowns hidden).
+- Lint 0 errors (2 earlier warnings), type check, 6 frontend tests and production build passed.
+
+Not checked: real phones, Safari or Firefox, screen readers, slow networks.
+
+Desktop screens other than the homepage had no reference images in the mobile brief, so their phone layouts are
+based on the existing desktop screens.
 
 ## C. Remaining work
 | What is missing | Why it matters | Blocks production? | What to do |

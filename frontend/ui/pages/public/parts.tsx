@@ -11,7 +11,7 @@ export function Hero({ kicker, title, accent, children }: { kicker: string; titl
   );
 }
 export const Section = ({ no, title, children }: { no?: string; title: string; children: ReactNode }) => (
-  <section className="fx-section"><h2>{no && <span className="fx-orange">{no} {"// "}</span>}{title}</h2><div>{children}</div></section>
+  <section className="fx-section"><h2>{no && <span className="fx-orange">{no} {"— "}</span>}{title}</h2><div>{children}</div></section>
 );
 export const Pending = ({ children = "To be announced" }: { children?: ReactNode }) => <p className="fx-pending">{children}</p>;
 
