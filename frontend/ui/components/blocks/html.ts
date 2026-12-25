@@ -85,8 +85,8 @@ export function footerHtml(s: Settings = {}) {
     ["FORGE 2027", [text("Edition 01 • Powered by Teklozy"), text(String(s.venue || (s.city ? `Offline venue, ${String(s.city)}` : "Venue to be announced"))),
       ...([["/legal/privacy", "Privacy Policy"], ["/legal/terms", "Terms & Conditions"], ["/legal/refunds", "Refunds & Cancellation"]] as Link[]).map(link)]],
   ];
-  const columns = cols.map(([name, rows], i) => `<div class="fb-col c${i}"><h2>${name}</h2><nav aria-label="${name}">${rows.join("")}</nav></div>`).join("");
+  const columns = cols.map(([name, rows], i) => `<div class="fb-col c${i}"><h2>${name}</h2><nav aria-label="${name}">${rows.join("")}</nav><svg class="fb-side" viewBox="0 -8 100 194" preserveAspectRatio="none" aria-hidden="true"><text x="2" y="178" textLength="96" lengthAdjust="spacingAndGlyphs">${"FORGE"[i]}</text></svg></div>`).join("");
   // The letters have a row of their own, so all five share one top and one baseline.
-  const word = [..."FORGE"].map((l, i) => `<div class="fb-letter c${i}" aria-hidden="true"><svg viewBox="0 -12 100 176" preserveAspectRatio="none"><text x="2" y="158" textLength="96" lengthAdjust="spacingAndGlyphs">${l}</text></svg></div>`).join("");
+  const word = [..."FORGE"].map((l, i) => `<div class="fb-letter c${i}" aria-hidden="true"><svg viewBox="0 -30 100 194" preserveAspectRatio="none"><text x="2" y="158" textLength="96" lengthAdjust="spacingAndGlyphs">${l}</text></svg></div>`).join("");
   return `<div class="fb-foot">${columns}${word}</div>`;
 }
