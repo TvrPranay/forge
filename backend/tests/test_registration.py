@@ -10,9 +10,11 @@ from apps.authentication.models import User
 from apps.content.models import EventSetting
 from apps.participants.models import Participant
 from apps.payments.models import Payment
+from apps.registrations import services
 from apps.registrations.models import Registration
 from conftest import make_user, post, signed_in
 from integrations import razorpay
+from test_submissions import confirmed_team
 
 pytestmark = pytest.mark.django_db
 SECRET, HOOK = "test-key-secret", "test-hook-secret"
@@ -139,7 +141,7 @@ def test_full_flow_callback_webhooks_and_activation(client, gateway, django_capt
     assert len(set(tokens)) == 3 and all(len(t) > 30 for t in tokens)
 
     invite = next(m for m in mail.outbox if m.to == ["m2@example.com"])
-    uid, token = re.search(r"uid=([\w-]+)&token=([\w-]+)", invite.body).groups()
+    uid, token = re.search(r"uid=([\w-]+)&token=(\S+)", invite.body).groups()
     assert post(client, "/auth/password/reset", {"uid": uid, "token": token, "password": "Member-Passw0rd!"}).status_code == 200
     assert post(client, "/auth/login", {"email": "m2@example.com", "password": "Member-Passw0rd!"}).status_code == 200
     data = client.get("/api/v1/participant/dashboard").json()["data"]
@@ -175,3 +177,52 @@ def test_payment_on_a_superseded_order_is_kept_for_review(client, gateway):
     assert hook(client, "payment.captured", {"id": "pay_old12", "order_id": old, "amount": 80000}, "e9").status_code == 200
     assert Registration.objects.get().status == "draft"
     assert Payment.objects.get(order_id=old).status == "successful"
+
+
+def test_a_student_can_give_up_a_draft_and_join_a_friend(gateway):
+    mate, friend = leader("mate@example.com"), leader("friend@example.com")
+    assert put(mate, draft(2, "Solo")).status_code == 200
+    joint = {**draft(1, "Joint"), "members": [{**person(7), "email": "mate@example.com"}]}
+    assert "they can delete it" in put(friend, joint).content.decode()
+    assert mate.delete("/api/v1/registration").json()["data"]["team"] is None
+    assert put(friend, joint).status_code == 200
+    assert not Registration.objects.filter(team__name="Solo").exists()
+    assert mate.delete("/api/v1/registration").status_code == 400
+
+
+def test_giving_up_after_checkout_keeps_the_payment_record(client, gateway):
+    lead = leader()
+    put(lead, draft(2))
+    order = lead.post("/api/v1/registration/checkout").json()["data"]["order_id"]
+    assert lead.delete("/api/v1/registration").json()["data"]["status"] == "cancelled"
+    assert Payment.objects.get().status == "cancelled" and not Participant.objects.exists()
+    entity = {"id": "pay_late1", "order_id": order, "amount": 80000}
+    assert hook(client, "payment.captured", entity, "late").status_code == 200
+    assert Registration.objects.get().status == "cancelled" and Payment.objects.get().status == "successful"
+    assert put(lead, draft(3)).json()["data"]["status"] == "draft"  # they may start again
+
+
+def test_only_the_leader_can_give_up_and_never_a_confirmed_team():
+    _, team, lead, _ = confirmed_team()
+    mate = team.members.get(is_leader=False).user
+    assert signed_in(mate).delete("/api/v1/registration").status_code == 400
+    assert signed_in(lead).delete("/api/v1/registration").status_code == 400
+    assert Participant.objects.count() == 2
+
+
+def test_members_of_a_refunded_team_can_join_or_start_another(gateway):
+    _, team, _, payment = confirmed_team()
+    mate = team.members.get(is_leader=False).user
+    payment.refresh_from_db()
+    services.mark_refunded(payment.payment_id)
+    friend = leader("friend@example.com")
+    assert put(friend, {**draft(1, "Next"), "members": [{**person(7), "email": mate.email}]}).status_code == 200
+    order = friend.post("/api/v1/registration/checkout").json()["data"]
+    services.confirm_payment(order["order_id"], "pay_next1", order["amount_paise"])
+    assert Participant.objects.get(user=mate).team.name == "Next"
+
+    _, other, _, payment = confirmed_team("Second")
+    mate = other.members.get(is_leader=False).user
+    payment.refresh_from_db()
+    services.mark_refunded(payment.payment_id)
+    assert put(signed_in(mate), {**draft(1, "Own")}).json()["data"]["is_leader"]

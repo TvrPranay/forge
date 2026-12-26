@@ -4,7 +4,7 @@
 - `public/site/` approved homepage styles, animation script and assets.
 
     npm ci
-    npm run dev          # needs BACKEND_URL (default http://localhost:8000)
+    npm run dev          # needs BACKEND_URL=http://localhost:8000, or FORGE_DEMO_MODE=true for sample data
     npm run lint && npm run typecheck && npm test && npm run build
 
 `/api/*` is proxied to Django so cookies stay first-party. `/api/v1/internal/*` is blocked here.

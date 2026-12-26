@@ -1,0 +1,16 @@
+# Run from backend/: ruff check .
+target-version = "py313"
+line-length = 140
+extend-exclude = ["migrations"]
+
+[lint]
+select = ["E", "F", "W", "B", "DJ", "UP"]
+ignore = [
+    "DJ001",  # nullable text is deliberate where a unique value is issued later
+    "DJ008",  # models have no __str__: they may hold personal data that would reach logs
+    "E501",  # the formatter, not the linter, should decide on wrapping
+    "E731",
+]
+
+[lint.per-file-ignores]
+"config/settings/*" = ["F405"]

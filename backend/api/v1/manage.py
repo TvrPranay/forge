@@ -1,6 +1,11 @@
 """One audited CRUD surface for organiser-managed records."""
+from collections.abc import Callable
+from copy import copy
+from dataclasses import dataclass
+
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import URLValidator
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_date
 from rest_framework import serializers
@@ -13,6 +18,8 @@ from apps.content import models as content
 from apps.enquiries.models import Enquiry
 from apps.evaluation.models import Criterion
 from apps.gallery.models import Album, Media
+from apps.notifications.models import Notification
+from apps.notifications.services import notify
 from apps.registrations.models import Registration
 from apps.schedules.models import ScheduleItem
 from apps.sponsors.models import Sponsor
@@ -109,23 +116,44 @@ class CriterionSerializer(serializers.ModelSerializer):
 
 
 COMMON = ["status", "order"]
-# name: (serializer, capability, can_create, can_delete)
+
+
+@dataclass(frozen=True)
+class Managed:
+    """One record type organisers can manage. To add a type, add an entry to RESOURCES; the views do not change."""
+
+    serializer: type
+    permission: str
+    create: bool = False
+    delete: bool = False
+    editable: frozenset | None = None  # None: every serializer field. Otherwise only these; empty means read only.
+    after_update: Callable = lambda before, after: None
+
+
+def notify_reply(before, after):
+    if after.reply and after.reply != before.reply:
+        notify(after.user, "support_reply", "The organisers replied to your request", f"{after.subject}\n\n{after.reply}", Notification.Action.PORTAL)
+
+
 RESOURCES = {
-    "settings": (SettingSerializer, "settings.manage", False, False),
-    "pages": (auto(content.Page, ["slug", "title", "summary", "body", *COMMON]), "content.manage", True, True),
-    "faqs": (auto(content.Faq, ["category", "question", "answer", *COMMON]), "content.manage", True, True),
-    "experiences": (auto(content.Experience, ["title", "summary", "is_guaranteed", *COMMON]), "content.manage", True, True),
-    "showcase": (auto(content.Showcase, ["name", "description", "logo_url", "website", *COMMON]), "content.manage", True, True),
-    "schedule": (auto(ScheduleItem, ["day", "starts_at", "ends_at", "title", "description", "location", *COMMON]), "schedule.manage", True, True),
-    "sponsors": (auto(Sponsor, ["name", "tier", "description", "logo_url", "website", *COMMON]), "sponsors.manage", True, True),
-    "albums": (auto(Album, ["title", "event", "year", *COMMON]), "gallery.manage", True, True),
-    "media": (auto(Media, ["album", "kind", "url", "thumbnail_url", "caption", "category", "featured", *COMMON]), "gallery.manage", True, True),
-    "announcements": (auto(Announcement, ["title", "body", "category", "priority", "audience", "team_codes", "publish_at", "expires_at", *COMMON]), "announcements.manage", True, True),
-    "rounds": (RoundSerializer, "submissions.manage", True, False),
-    "criteria": (CriterionSerializer, "evaluation.manage", True, False),
-    "registrations": (auto(Registration, ["team_name", "team_code", "status", "reference", "amount_paise", "confirmed_at"], RegistrationSerializer), "registrations.view", False, False),
-    "support": (auto(Ticket, ["subject", "message", "reply", "status"]), "support.manage", False, False),
-    "enquiries": (auto(Enquiry, ["kind", "name", "email", "phone", "organisation", "message", "status"]), "enquiries.view", False, False),
+    "settings": Managed(SettingSerializer, "settings.manage"),
+    "pages": Managed(auto(content.Page, ["slug", "title", "summary", "body", *COMMON]), "content.manage", create=True, delete=True),
+    "faqs": Managed(auto(content.Faq, ["category", "question", "answer", *COMMON]), "content.manage", create=True, delete=True),
+    "experiences": Managed(auto(content.Experience, ["title", "summary", "is_guaranteed", *COMMON]), "content.manage", create=True, delete=True),
+    "showcase": Managed(auto(content.Showcase, ["name", "description", "logo_url", "website", *COMMON]), "content.manage", create=True, delete=True),
+    "schedule": Managed(auto(ScheduleItem, ["day", "starts_at", "ends_at", "title", "description", "location", *COMMON]), "schedule.manage", create=True, delete=True),
+    "sponsors": Managed(auto(Sponsor, ["name", "tier", "description", "logo_url", "website", *COMMON]), "sponsors.manage", create=True, delete=True),
+    "albums": Managed(auto(Album, ["title", "event", "year", *COMMON]), "gallery.manage", create=True, delete=True),
+    "media": Managed(auto(Media, ["album", "kind", "url", "thumbnail_url", "caption", "category", "featured", *COMMON]), "gallery.manage", create=True, delete=True),
+    "announcements": Managed(auto(Announcement, ["title", "body", "category", "priority", "audience", "team_codes", "publish_at", "expires_at", *COMMON]), "announcements.manage", create=True, delete=True),
+    "rounds": Managed(RoundSerializer, "submissions.manage", create=True),
+    "criteria": Managed(CriterionSerializer, "evaluation.manage", create=True),
+    "registrations": Managed(auto(Registration, ["team_name", "team_code", "status", "reference", "amount_paise", "confirmed_at"], RegistrationSerializer), "registrations.view",
+                             editable=frozenset()),  # payment state is changed only by verified gateway events
+    "support": Managed(auto(Ticket, ["subject", "message", "reply", "status"]), "support.manage",
+                       editable=frozenset({"reply", "status"}), after_update=notify_reply),
+    "enquiries": Managed(auto(Enquiry, ["kind", "name", "email", "phone", "organisation", "message", "status"]), "enquiries.view",
+                         editable=frozenset({"status"})),
 }
 
 
@@ -133,7 +161,7 @@ class Resource(Guarded):
     @property
     def required_permission(self):
         entry = RESOURCES.get(self.kwargs["resource"])
-        return entry[1] if entry else None
+        return entry.permission if entry else None
 
     def entry(self):
         if self.kwargs["resource"] not in RESOURCES:
@@ -149,37 +177,39 @@ class Resource(Guarded):
 
 class ResourceList(Resource):
     def get(self, request, resource):
-        serializer = self.entry()[0]
+        serializer = self.entry().serializer
         return Response(serializer(serializer.Meta.model.objects.all()[:500], many=True).data)
 
     def post(self, request, resource):
-        serializer_class, _, can_create, _ = self.entry()
-        if not can_create:
+        entry = self.entry()
+        if not entry.create:
             raise MethodNotAllowed("POST")
-        serializer = serializer_class(data=request.data)
+        serializer = entry.serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return self.save(serializer, "created")
 
 
 class ResourceItem(Resource):
+    @transaction.atomic
     def patch(self, request, resource, pk):
-        serializer_class = self.entry()[0]
-        instance = get_object_or_404(serializer_class.Meta.model, pk=pk)
+        entry = self.entry()
+        instance = get_object_or_404(entry.serializer.Meta.model, pk=pk)
         data = request.data
-        if resource == "registrations":
-            raise MethodNotAllowed("PATCH")  # payment state is changed only by verified gateway events
-        if resource == "enquiries":
-            data = {"status": request.data.get("status", instance.status)}
-        if resource == "support":
-            data = {k: v for k, v in request.data.items() if k in ("reply", "status")}
-        serializer = serializer_class(instance, data=data, partial=True)
+        if entry.editable is not None:
+            if not entry.editable:
+                raise MethodNotAllowed("PATCH")
+            data = {k: v for k, v in data.items() if k in entry.editable}
+        before = copy(instance)
+        serializer = entry.serializer(instance, data=data, partial=True)
         serializer.is_valid(raise_exception=True)
-        return self.save(serializer, "updated")
+        response = self.save(serializer, "updated")
+        entry.after_update(before, serializer.instance)
+        return response
 
     def delete(self, request, resource, pk):
-        serializer_class, _, _, can_delete = self.entry()
-        if not can_delete:
+        entry = self.entry()
+        if not entry.delete:
             raise MethodNotAllowed("DELETE")
-        get_object_or_404(serializer_class.Meta.model, pk=pk).delete()
+        get_object_or_404(entry.serializer.Meta.model, pk=pk).delete()
         record("content.deleted", request, target=f"{resource}:{pk}")
         return Response(status=204)

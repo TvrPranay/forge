@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.authentication import totp
+from config.celery import app as celery_app
 from apps.authentication.models import Role, User
 
 PASSWORD = "Str0ng-Passw0rd!x"
@@ -18,6 +19,8 @@ def clean(settings, tmp_path):
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     settings.PRIVATE_STORAGE_ROOT = str(tmp_path / "private")
     settings.PUBLIC_MEDIA_ROOT = str(tmp_path / "public")
+    # Run background tasks in place, so a test sees the emails its request caused.
+    celery_app.conf.task_always_eager = True
     cache.clear()
     mail.outbox = []
 

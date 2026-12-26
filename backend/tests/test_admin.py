@@ -157,7 +157,7 @@ def test_reconciliation_needs_the_gateway_to_report_a_capture(monkeypatch):
     assert AuditLog.objects.filter(action="payment.reconcile_requested").count() == 3
 
 
-def test_content_announcements_media_and_sponsors(client):
+def test_content_announcements_media_and_sponsors(client, django_capture_on_commit_callbacks):
     admin = signed_in(make_user("a@example.com", Role.ADMINISTRATOR))
     png = io.BytesIO(b"\x89PNG\r\n\x1a\n" + b"0" * 64)
     png.name = "logo.png"
@@ -169,7 +169,8 @@ def test_content_announcements_media_and_sponsors(client):
     made = admin.post("/api/v1/manage/sponsors", {"name": "Acme", "tier": "media", "logo_url": url}, format="json")
     assert made.status_code == 201, made.content
     assert client.get("/api/v1/public/site").json()["data"]["sponsors"] == []  # draft is hidden
-    admin.patch(f"/api/v1/manage/sponsors/{made.json()['data']['id']}", {"status": "published"}, format="json")
+    with django_capture_on_commit_callbacks(execute=True):
+        admin.patch(f"/api/v1/manage/sponsors/{made.json()['data']['id']}", {"status": "published"}, format="json")
     assert client.get("/api/v1/public/site").json()["data"]["sponsors"][0]["name"] == "Acme"
 
     _, team, leader, _ = confirmed_team("Ann")

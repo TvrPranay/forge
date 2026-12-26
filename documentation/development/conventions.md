@@ -1,5 +1,6 @@
 # Development conventions
 - **Code:** TypeScript strict; Python with type hints, 4 spaces. Keep views thin; logic in services.
+- **Process:** `lifecycle.md`. **Design rules:** `../architecture/system-design.md`; tests enforce the dependency rules.
 - **Names:** React components `PascalCase.tsx`; other TS `camelCase.ts`; Python `snake_case`;
   classes `PascalCase`; env vars `UPPER_SNAKE`.
 - **Ownership:** `ui/` presentation, `data/` server communication, `apps/<domain>` business rules,

@@ -43,6 +43,6 @@ class Command(BaseCommand):
                 self.stdout.write("One-time activation link (valid for one hour, do not share or log it):")
                 self.stdout.write(f"{settings.FRONTEND_URL}/activate?uid={uid}&token={token}")
             else:
-                services.send_password_link(user, "/activate", "staff_invite", "Activate your FORGE administrator account",
+                services.send_password_link(user, services.Action.ACTIVATE, "staff_invite", "Activate your FORGE administrator account",
                                             "Set your password, then sign in to enrol an authenticator app.")
                 self.stdout.write(f"Activation link sent to {email}. It is valid for one hour.")

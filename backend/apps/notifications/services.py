@@ -1,37 +1,35 @@
-"""Email through Django's configured backend. Delivery state is recorded truthfully."""
+"""Creating notifications. The row is the outbox: it commits with the change it describes, and delivery follows."""
 import logging
+from datetime import timedelta
 
-from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
+from django.utils import timezone
 
 from .models import Notification
 
 logger = logging.getLogger("forge.notifications")
 
+# Redis priorities: lower numbers leave the queue first, so a broadcast cannot delay a verification email.
+URGENT, BULK = 0, 9
+FIRST_SWEEP = timedelta(minutes=2)  # time for the normal queue to deliver before the sweep steps in
 
-def notify(user, kind, title, body, link="", key=None):
-    fields = {"kind": kind, "title": title[:160], "body": body}
+
+def notify(user, kind, title, body, action="", key=None, priority=URGENT):
+    fields = {"kind": kind, "title": title[:160], "body": body, "action": action, "email_due_at": timezone.now() + FIRST_SWEEP}
     if key:
         note, created = Notification.objects.get_or_create(user=user, dedupe_key=key, defaults=fields)
         if not created:
             return note
     else:
         note = Notification.objects.create(user=user, **fields)
-    transaction.on_commit(lambda: _deliver(note, link))
+    transaction.on_commit(lambda: enqueue(note.pk, priority))
     return note
 
 
-def _deliver(note, link):
-    backend = settings.EMAIL_BACKEND
-    if backend.endswith("smtp.EmailBackend") and not settings.EMAIL_HOST:
-        status = Notification.Status.NOT_CONFIGURED
-        logger.warning("Email not configured; %s not delivered (notification %s)", note.kind, note.id)
-    else:
-        try:
-            send_mail(note.title, f"{note.body}\n\n{link}".strip(), settings.DEFAULT_FROM_EMAIL, [note.user.email])
-            status = Notification.Status.LOGGED if "console" in backend else Notification.Status.SENT
-        except Exception:
-            logger.exception("Email delivery failed (notification %s)", note.id)
-            status = Notification.Status.FAILED
-    Notification.objects.filter(pk=note.pk).update(email_status=status)
+def enqueue(note_id, priority=URGENT):
+    """Never fails the caller: if the queue is down, the scheduled sweep finds the row later."""
+    from .tasks import deliver_notification
+    try:
+        deliver_notification.apply_async((str(note_id),), priority=priority)
+    except Exception:
+        logger.exception("Could not queue notification %s; the sweep will retry it", note_id)

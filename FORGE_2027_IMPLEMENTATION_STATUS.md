@@ -55,7 +55,7 @@ Every API route is listed in `documentation/api/reference.md`; every table and r
 | Result publication to participants | — | — | **N**: no winners, leaderboard or certificates |
 | QR participant pass | `/participant/pass` | backend-generated PNG, random token, print and download | T (decoded by software; phone camera U) |
 | Event check-in | `/checkin`, Admin → Check-in | token or ID lookup, eligibility and payment check, confirm, duplicate block, undo with reason, staff and time recorded | T |
-| Notifications | portal list, email | account, registration, payment, team update, submission, deadline, announcement, check-in, judge assignment, reopen, approval, staff access change | P: no SMS or push, no failed-email retry, no help-reply notice |
+| Notifications | portal list, email | account, registration, payment, team update, submission, deadline, announcement, check-in, judge assignment, reopen, approval, staff access change | P: no SMS or push |
 | Reporting | Export buttons | CSV with formula protection, audit logged | T; Excel N |
 | Deployment | — | dev and production Compose, TLS Nginx, backup and restore scripts | U: **never built or run** |
 | Security | — | see `SECURITY.md` | P: limitations listed there |
@@ -97,7 +97,6 @@ based on the existing desktop screens.
 | Member replacement or manual team entry | late changes need a developer | No | ask for an admin tool |
 | Result publication, certificates | participants cannot see outcomes | No, needed at event end | decide what to publish, then build |
 | Excel export, PDF invoice | convenience and possible tax need | Ask your accountant | build if required |
-| Background email and retry for registration mail | a slow mail server slows requests; failures are not resent | No | move delivery to Celery |
 | Script Content-Security-Policy, certificate renewal, metrics and alerts | hardening and operations | No | configure with hosting |
 
 Incomplete database relationships: none found for the built features. Failed tests: none in the last run.

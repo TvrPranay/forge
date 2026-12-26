@@ -42,7 +42,7 @@ def request_evaluation(project, request=None):
 
 
 def enqueue(job_id):
-    from tasks.system import run_ai_evaluation
+    from .tasks import run_ai_evaluation
     try:
         run_ai_evaluation.delay(str(job_id))
     except Exception:
