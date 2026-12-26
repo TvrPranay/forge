@@ -41,6 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults: { run: { working-directory: ai-agent } }
+    env:
+      AI_AGENT_SERVICE_TOKEN: ci-only-service-token-of-32-characters
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
