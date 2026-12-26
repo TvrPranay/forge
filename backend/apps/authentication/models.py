@@ -4,7 +4,7 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
-from .base_models import BaseModel
+from common.models import BaseModel
 
 
 class Role(models.TextChoices):

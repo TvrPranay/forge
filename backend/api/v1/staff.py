@@ -49,7 +49,7 @@ class StaffView(Guarded):
             user = User.objects.create_user(data["email"], None, full_name=data["full_name"], role=data["role"],
                                             email_verified_at=timezone.now())
             record("staff.created", request, target=user.id, role=user.role)
-            services.send_password_link(user, "/activate", "staff_invite", "Your FORGE staff account",
+            services.send_password_link(user, services.Action.ACTIVATE, "staff_invite", "Your FORGE staff account",
                                         "Set your password, then enrol an authenticator app at first sign-in.")
         return Response(row(user), status=201)
 
@@ -70,7 +70,7 @@ class AccountView(Guarded):
     @property
     def required_permission(self):
         target = User.objects.filter(pk=self.kwargs["pk"]).values_list("role", flat=True).first()
-        return "registrations.manage" if target == Role.PARTICIPANT else "staff.manage"
+        return "participants.manage" if target == Role.PARTICIPANT else "staff.manage"
 
     def patch(self, request, pk):
         serializer = AccountSerializer(data=request.data)
@@ -97,7 +97,7 @@ class AccountView(Guarded):
         if data.get("revoke_sessions"):
             record("sessions.revoked", request, target=user.id)
         if data.get("resend_invite") and user.is_active and not user.has_usable_password():
-            services.send_password_link(user, "/activate", "staff_invite", "Your FORGE staff account",
+            services.send_password_link(user, services.Action.ACTIVATE, "staff_invite", "Your FORGE staff account",
                                         "Set your password, then enrol an authenticator app at first sign-in.")
         user.session_version += 1  # any access change ends existing sessions
         user.save()

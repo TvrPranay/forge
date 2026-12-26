@@ -1,3 +1,4 @@
+"""Jobs that combine several domains. A job that belongs to one domain lives in that app's tasks.py."""
 from celery import shared_task
 
 
@@ -9,17 +10,5 @@ def ping() -> str:
 
 @shared_task(name="notifications.dispatch")
 def dispatch_notifications() -> int:
-    from apps.notifications.scheduled import dispatch
+    from .broadcasts import dispatch
     return dispatch()
-
-
-@shared_task(bind=True, max_retries=3, default_retry_delay=20)
-def run_ai_evaluation(self, job_id):
-    from apps.evaluation import ai
-    try:
-        ai.send(job_id)
-    except ai.Retryable:
-        if self.request.retries >= self.max_retries:
-            ai.fail_job(job_id, "The AI service could not be reached. Retry the job later.")
-            return
-        raise self.retry() from None

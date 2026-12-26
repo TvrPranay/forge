@@ -43,6 +43,7 @@ export function SetPassword({ activate = false }: { activate?: boolean }) {
           <LineField no="01" label="New password" name="password" type="password" autoComplete="new-password" error={form.errors.password} />
           {needCode && <LineField no="02" label="Authenticator code" name="code" inputMode="numeric" autoComplete="one-time-code" error={form.errors.code} />}
           {(form.errors.token || form.errors.form) && <p role="alert" className="fx-error">{form.errors.token ?? form.errors.form}</p>}
+          {form.errors.token && <p><Link href="/forgot-password">Send me a new link</Link></p>}
           <button className="fx-cta" disabled={form.busy}>Save password <i>→</i></button>
         </form>
       )}

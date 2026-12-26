@@ -23,7 +23,7 @@ Every table has a UUID id and timestamps unless noted. Django's auth, content ty
 | evaluation | AIEvaluation | project → Project, version → SubmissionVersion, rubric, rubric_hash, status, report, score, accepted_by → User, error, attempts, usage, started_at, finished_at |
 | evaluation | Result | project → Project, human_score, ai_score, score, calculation, adjusted, approved_by → User, approved_at |
 | announcements | Announcement | status, order, title, body, category, priority, audience, team_codes, publish_at, expires_at |
-| notifications | Notification | user → User, kind, title, body, email_status, read_at, dedupe_key |
+| notifications | Notification | user → User, kind, title, body, action, email_status, email_attempts, email_due_at, read_at, dedupe_key |
 | schedules | ScheduleItem | status, order, day, starts_at, ends_at, title, description, location |
 | sponsors | Sponsor | status, order, name, tier, logo_url, website, description |
 | enquiries | Enquiry | kind, name, email, phone, organisation, message, status |
