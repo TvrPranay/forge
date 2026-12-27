@@ -10,7 +10,7 @@ export function LineField({ label, no, error, type = "text", ...props }: Props) 
   const password = type === "password";
   return (
     <div className="fx-field" data-invalid={error ? "" : undefined}>
-      <label htmlFor={id}>{no && <><i /> {no} {"// "}</>}{label}</label>
+      <label htmlFor={id}>{no && <><i /> {no} {"— "}</>}{label}</label>
       <span className="fx-input">
         <input id={id} type={password && shown ? "text" : type} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} {...props} />
         {password && <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown}>{shown ? "Hide" : "Show"}</button>}

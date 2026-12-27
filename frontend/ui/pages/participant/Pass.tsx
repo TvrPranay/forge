@@ -13,15 +13,15 @@ export function ParticipantPass() {
   if (!p) return <div className="fx-pad"><EmptyState title="No pass yet">Your pass is issued after your team&apos;s payment is verified.</EmptyState></div>;
   return (
     <div className="fx-pad">
-      <p className="fx-mono">05 {"//"} Entry pass generated • Verified &amp; active</p>
+      <p className="fx-mono">05 • Entry pass generated • Verified &amp; active</p>
       <h1 className="text-headline">Your digital participant pass</h1>
       <div className="fx-pass">
         <div>
           <h2>FORGE 2027 <small>Edition 01</small></h2><p className="fx-mono">Official participant pass • Powered by Teklozy</p>
-          <p className="fx-passno">0{p.position} <span className="fx-orange">{"//"}</span> 0{p.size}</p>
+          <p className="fx-passno">0{p.position} <span className="fx-orange">/</span> 0{p.size}</p>
           <p className="fx-mono">Pass ID: <b>#{p.participant_id}</b></p>
           <h3>{p.name}</h3><p className="fx-mono"><b>Team: {p.team}</b><br />Team ID: #{p.team_code}</p>
-          <p className="fx-chip">Role: {p.role}</p>{p.checked_in_at && <p className="fx-chip">Checked in at the venue</p>}<p className="fx-mono">{[p.college, p.course].filter(Boolean).join(" // ")}</p>
+          <p className="fx-chip">Role: {p.role}</p>{p.checked_in_at && <p className="fx-chip">Checked in at the venue</p>}<p className="fx-mono">{[p.college, p.course].filter(Boolean).join(" • ")}</p>
         </div>
         <div className="fx-qr">
           <img src={p.qr_image} alt="Your check-in QR code" width={260} height={260} />

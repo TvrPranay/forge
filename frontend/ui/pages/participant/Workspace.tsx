@@ -112,7 +112,7 @@ function Editor({ data, refresh, offset }: { data: Data; refresh: () => Promise<
 
       <div className="fx-split">
         <section>
-          <h2>01 {"//"} Project details</h2>
+          <h2>01 • Project details</h2>
           {FIELD_LABELS.map(([name, text, type]) => (
             <div className="fx-rule-field" key={name}>
               <label htmlFor={name}>{text}{required.has(name) && <b className="fx-orange"> *</b>}</label>
@@ -124,7 +124,7 @@ function Editor({ data, refresh, offset }: { data: Data; refresh: () => Promise<
           ))}
         </section>
         <section>
-          <h2>02 {"//"} Files</h2>
+          <h2>02 • Files</h2>
           {!locked && <>
             <div className="fx-field"><label htmlFor="kind">File category</label><span className="fx-input"><select id="kind" value={kind} onChange={(e) => setKind(e.target.value)}>{FILE_KINDS.map((k) => <option key={k} value={k}>{label(k)}</option>)}</select></span></div>
             <label className="fx-drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}>

@@ -19,7 +19,7 @@ export function Signup() {
   });
   const level = strength(password);
   return (
-    <AuthFrame title={["Enter the", "Forge."]} accent="01" tag="Step 01 // Create individual participant credentials • Edition 01"
+    <AuthFrame title={["Enter the", "Forge."]} accent="01" tag="Step 01 • Create individual participant credentials • Edition 01"
       aside={<>Already registered? <Link href="/login">Sign in ↗</Link></>}>
       {sent ? (
         <div role="status"><h2>Check your email</h2><p>Open the verification link we sent, then sign in.</p><Link href="/login" className="fx-cta">Go to sign in <i>→</i></Link></div>

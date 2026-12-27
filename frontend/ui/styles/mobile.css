@@ -81,10 +81,7 @@
   .fx-masonry { columns: 2; column-gap: 0.5rem; }
   .fx-masonry button { border-radius: 14px; overflow: hidden; min-height: 6rem; }
   .fx-viewer { inset: 0; padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom)); }
-  .fx-footer { padding: 2rem 1.25rem; }
-  .fx-footer nav { gap: 0 1.25rem; }
-  .fx-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
-  .fx-footer p a { min-height: 0; }
+  footer:has(> .fb-foot) { background: #0f1a33; padding-bottom: var(--m-dock); }
 
   /* ---------- account screens ---------- */
   .fx-auth { grid-template-rows: auto auto 1fr; }
@@ -151,7 +148,7 @@
   .fx-status li { flex: none; min-width: 0; position: relative; padding: 0.4rem 0 0.4rem 1.5rem; border: 0; }
   .fx-status li::before { content: ""; position: absolute; left: 0; top: 50%; translate: 0 -50%; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--color-border); }
   .fx-status li[data-done]::before { border-color: var(--color-orange); background: var(--color-orange); }
-  .fx-status li[aria-current]::before { box-shadow: 0 0 0 4px rgb(244 106 27 / 0.25); }
+  .fx-status li[aria-current]::before { box-shadow: 0 0 0 4px rgb(8 179 214 / 0.25); }
   .fx-split { grid-template-columns: minmax(0, 1fr); }
   .fx-split > section { padding: 1.25rem; }
   .fx-drop { border-radius: 16px; }

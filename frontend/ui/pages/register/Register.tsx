@@ -92,7 +92,7 @@ function Wizard({ user, data }: { user: User; data: RegistrationState }) {
       <aside>
         <Link href="/" className="fx-logo">FORGE 2027</Link><p className="fx-mono">Edition 01 with Teklozy</p>
         <div className="fx-rule" />
-        <p className="fx-mono">[ 01 {"//"} Entry portal — team registration</p>
+        <p className="fx-mono">[ 01 • Entry portal — team registration</p>
         <h1><span className="fx-mask"><span>Register</span></span><span className="fx-mask"><span>your team.</span></span></h1>
         <ul className="fx-facts"><li>Date: <b>23–24 January 2027</b></li><li>Format: <b>24-hour offline hackathon</b></li><li>Team size: <b>{data.team_min}–{data.team_max} members</b></li><li>Entry fee: <b>{inr(data.fee_inr)} per person</b></li></ul>
         <ol className="fx-steps">{STEPS.map((label, i) => <li key={label} aria-current={i === step ? "step" : undefined} data-done={i < step || undefined}><span>[ 0{i + 1} ]</span><b>{label}</b></li>)}</ol>
@@ -102,19 +102,19 @@ function Wizard({ user, data }: { user: User; data: RegistrationState }) {
         <span className="fx-ghost" aria-hidden="true">0{step + 1}</span>
         {step < 3 && (
           <form onSubmit={next} noValidate>
-            <h2>Step 0{step + 1} {"//"} {STEPS[step]}</h2>
+            <h2>Step 0{step + 1} • {STEPS[step]}</h2>
             {step === 0 && <>
               <div className="fx-grid2">
                 <LineField label="Team name" value={team.name} error={errors.name} onChange={(e) => setTeam({ ...team, name: e.target.value })} />
                 <LineField label="College / institution" value={team.college} error={errors.college} onChange={(e) => setTeam({ ...team, college: e.target.value })} />
               </div>
-              <fieldset className="fx-member"><legend>Member 01 {"//"} Team leader</legend><MemberFields value={leader} onChange={setLeader} errors={errors} prefix="leader" /></fieldset>
+              <fieldset className="fx-member"><legend>Member 01 • Team leader</legend><MemberFields value={leader} onChange={setLeader} errors={errors} prefix="leader" /></fieldset>
             </>}
             {step === 1 && <>
               <p>Add between {data.team_min - 1} and {data.team_max - 1} additional members.</p>
               <p className="fx-chip">Team composition: {size} / {data.team_max} members{size >= data.team_min ? " — eligible to proceed" : ""}</p>
               {members.map((m, i) => (
-                <fieldset className="fx-member" key={i}><legend>Member 0{i + 2} {"//"} Team member</legend>
+                <fieldset className="fx-member" key={i}><legend>Member 0{i + 2} • Team member</legend>
                   <MemberFields value={m} email errors={errors} prefix={`members.${i}`} onChange={(v) => setMembers(members.map((x, j) => (j === i ? v : x)))} />
                   {members.length > 1 && <button type="button" className="fx-btn" onClick={() => setMembers(members.filter((_, j) => j !== i))}>Remove member</button>}
                 </fieldset>
@@ -134,7 +134,7 @@ function Wizard({ user, data }: { user: User; data: RegistrationState }) {
         )}
         {step === 3 && (
           <div>
-            <h2>Step 04 {"//"} Secure payment breakdown</h2>
+            <h2>Step 04 • Secure payment breakdown</h2>
             <dl className="fx-summary"><div><dt>Team</dt><dd>{saved?.name}</dd></div><div><dt>Participants</dt><dd>{saved?.members.map((m) => `${m.full_name} (${m.email})`).join(", ")}</dd></div><div><dt>Team size</dt><dd>{data.quote?.size} members</dd></div><div><dt>Fee per person</dt><dd>{inr(data.fee_inr)}</dd></div></dl>
             <div className="fx-total"><p className="fx-mono">Total payable amount</p><strong>{inr(amount)}</strong><p className="fx-mono">Status: {data.status === "payment_pending" ? "Pending verification" : "Not paid"}</p></div>
             {!data.payments_available && <p role="alert" className="fx-pending">Online payment is not available yet. Your team is saved.</p>}

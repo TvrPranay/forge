@@ -7,10 +7,11 @@
 @import "../design-system/tokens.css";
 @import "./forge.css";
 @import "./mobile.css";
+@import "../../public/site/css/blocks.css";
 @source "../";
 
 @layer base {
-  html { background: var(--color-white); color: var(--color-black); }
+  html { background: #f4f2ea; color: var(--color-black); }
   body { font-family: var(--font-sans); min-height: 100dvh; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: 0.95; }
   :focus-visible { outline: 2px solid var(--color-orange); outline-offset: 3px; }

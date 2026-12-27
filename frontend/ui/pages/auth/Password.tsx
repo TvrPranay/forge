@@ -38,7 +38,7 @@ export function SetPassword({ activate = false }: { activate?: boolean }) {
   });
   return (
     <AuthFrame title={activate ? ["Activate", "account."] : ["New", "password."]} tag="Single-use secure link">
-      {done ? <><p role="status">Password saved.</p><Link className="fx-cta" href="/login">Sign in <i>→</i></Link><p className="fx-foot">Organiser? <Link href="/admin/login">Staff sign in ↗</Link></p></> : (
+      {done ? <><p role="status">Password saved.</p><Link className="fx-cta" href="/login">Sign in <i>→</i></Link></> : (
         <form onSubmit={form.onSubmit} noValidate>
           <LineField no="01" label="New password" name="password" type="password" autoComplete="new-password" error={form.errors.password} />
           {needCode && <LineField no="02" label="Authenticator code" name="code" inputMode="numeric" autoComplete="one-time-code" error={form.errors.code} />}

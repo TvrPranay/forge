@@ -40,7 +40,7 @@ export function StaffLogin({ title = ["Control", "room."] }: { title?: string[] 
   });
   const resend = useSubmit(async () => setSent((await send("/auth/staff/email/resend")).message ?? ""));
   return (
-    <AuthFrame title={title} tag="Staff access // Password, authenticator and email code required" aside={<Link href="/">Public site ↗</Link>}>
+    <AuthFrame title={title} tag="Staff access • Password, authenticator and email code required" aside={<Link href="/">Public site ↗</Link>}>
       {step === "password" && (
         <form onSubmit={password.onSubmit} noValidate>
           <LineField no="01" label="Work email" name="email" type="email" autoComplete="username" error={password.errors.email} />

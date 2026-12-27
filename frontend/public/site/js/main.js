@@ -111,18 +111,6 @@
   lb.addEventListener('click', e => e.target === lb && close());
   addEventListener('keydown', e => { if (lb.hidden) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') put(at - 1); if (e.key === 'ArrowRight') put(at + 1); });
 
-  /* FAQ: open / close and topic tabs */
-  const faqs = $$('.faq');
-  const setOpen = (f, o) => { const b = $('.tog', f); f.classList.toggle('shut', !o && f.dataset.used === '1'); f.classList.toggle('on', o); b.textContent = o ? '[ − CLOSE ]' : '[ + EXPAND ]'; b.setAttribute('aria-expanded', o); };
-  faqs.forEach(f => $('.tog', f).addEventListener('click', () => { const o = !f.classList.contains('on'); f.dataset.used = '1'; setOpen(f, o); }));
-  const names = ['REGISTRATION QUESTIONS', 'EVENT EXPERIENCE', 'TRAVEL & FACILITIES', 'PRIZES & RECOGNITION', 'RULES & SUBMISSIONS'];
-  $$('.tab').forEach(t => t.addEventListener('click', () => {
-    const n = +t.dataset.t;
-    $$('.tab').forEach(x => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); });
-    $('.topic .i').textContent = n ? `[ ACTIVE TOPIC: 0${n + 1} — ${names[n]} // ANSWERS TO BE PUBLISHED ]` : '[ ACTIVE TOPIC: 01 — REGISTRATION QUESTIONS // FORGE 2027 ]';
-    faqs.forEach(f => f.style.visibility = n ? 'hidden' : '');
-  }));
-
   /* policy pages are not written yet */
   $$('[data-todo]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
 

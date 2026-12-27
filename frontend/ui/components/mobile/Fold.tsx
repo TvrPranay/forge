@@ -19,7 +19,7 @@ export function Fold({ no, title, open = false, anchor, children }: { no?: strin
     window.addEventListener("hashchange", check);
     return () => { clearTimeout(first); window.removeEventListener("hashchange", check); };
   }, [anchor]);
-  const heading = <>{no && <span className="fx-orange">{no} {"// "}</span>}{title}</>;
+  const heading = <>{no && <span className="fx-orange">{no} {"— "}</span>}{title}</>;
   return (
     <section className="fx-section" data-fold={phone ? (shown ? "open" : "shut") : undefined}>
       <h2>{phone ? <button type="button" aria-expanded={shown} aria-controls={id} onClick={() => setShown(!shown)}><span>{heading}</span></button> : heading}</h2>
