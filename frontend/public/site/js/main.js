@@ -10,7 +10,7 @@
   /* staggered reveals */
   const num = new Intl.NumberFormat('en-IN');
   function count(el) {
-    const end = +el.dataset.count, i = $('.i', el), t0 = performance.now() + 300;
+    const end = +el.dataset.count, i = $('.i', el) || el, t0 = performance.now() + 300;
     const step = t => { const p = Math.min(1, Math.max(0, (t - t0) / 1600)); i.textContent = '₹' + num.format(Math.round(end * (1 - Math.pow(1 - p, 4)))); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
@@ -20,7 +20,7 @@
     if (el.matches('.t')) setTimeout(() => el.classList.add('done'), 2600);
   };
   function observe() {
-    const items = $$('.sc .t, .sc .box, .sc .art');
+    const items = $$('.sc .t, .sc .box, .sc .art, .home-showcase.sc [data-home-reveal], .home-showcase.sc [data-count]');
     if (!anim) return items.forEach(show);
     const io = new IntersectionObserver(es => {
       es.filter(e => e.isIntersecting)
@@ -31,6 +31,7 @@
         });
     }, { rootMargin: '0px' });
     items.forEach(el => io.observe(el));
+    root.classList.add('home-desktop-reveals');
     const so = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('seen')), { threshold: .08 });
     secs.forEach(s => so.observe(s));
   }
@@ -87,12 +88,6 @@
       c.addEventListener('pointerleave', () => c.style.transform = '');
     });
   }
-
-  /* mobile menu */
-  const burger = $('.burger');
-  const menu = open => { nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
-  burger.addEventListener('click', () => menu(!nav.classList.contains('open')));
-  $$('.menu a').forEach(a => a.addEventListener('click', () => menu(false)));
 
   /* gallery filters + lightbox */
   const cards = $$('.card');

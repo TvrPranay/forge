@@ -23,7 +23,6 @@
  .m-logo svg{width:17px;height:19px;fill:var(--o)}
  .m-by{display:flex;flex-direction:column;font:8px/1.3 FM,monospace;text-transform:uppercase;color:var(--g)}
  .m-by img{display:block;height:auto}
- .m-pill{margin-left:auto;display:flex;align-items:center;min-height:44px;padding:0 16px;border:1.3px solid var(--k);border-radius:99px;font:600 12px FM,monospace;text-transform:uppercase}
 
  /* buttons */
  .m-actions{display:grid;gap:10px;margin:22px 0}
@@ -47,18 +46,6 @@
  .m-stack h3{font-size:min(42px,10.5vw);margin-bottom:28px}
  .m-stack small{opacity:.75;margin-top:auto;padding-top:14px}
  .m-stack p{max-width:26ch}
-
- /* prizes */
- .m-pool{background:var(--k);color:#fff;border-radius:24px;padding:24px 16px 16px;text-align:center}
- .m-pool>p{font:11px FM,monospace;text-transform:uppercase;color:#b9bac0}
- .m-pool strong{display:block;font:900 clamp(68px,23vw,140px)/1 FD;color:var(--o)}
- .m-podium{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;margin-top:18px;height:170px}
- .m-podium button{height:100%;border-radius:14px 14px 6px 6px;border:1.5px solid #2b3655;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:10px 2px;transition:background .3s,border-color .3s,scale .15s}
- .m-podium button[style*="--n:1"]{height:76%}.m-podium button[style*="--n:2"]{height:64%}
- .m-podium b{font:900 34px/1 FD}.m-podium span{font:600 12px FM,monospace}
- .m-podium [aria-selected=true]{background:var(--o);border-color:var(--o)}
- #m-prize{margin-top:10px;border-radius:14px;background:#fff;color:var(--k);padding:14px;display:grid;gap:2px}
- #m-prize b{font:800 18px FD;text-transform:uppercase}#m-prize span{font:900 40px/1 FD;color:var(--o)}#m-prize small{color:var(--g)}
 
  /* experience swipe deck */
  .m-deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 4px;scroll-padding:0 20px;scrollbar-width:none}
@@ -171,11 +158,10 @@
  #m .m-btn{background:var(--k);color:#fff}
  #m .m-btn.ghost{background:none;color:var(--k)}
  #m .m-btn.dark{background:var(--k)}
- #m .m-pill{border-color:var(--k)}
  #m .m-stack li:nth-child(3),#m .m-title{color:var(--k)}
  #m .m-cta,#m .m-cta .m-k,#m .m-cta .m-more{color:var(--k)}
  #m .m-cta .m-more{text-decoration-color:var(--k)}
- .m-dock .m-go,#m .m-podium [aria-selected=true]{color:#0f1a33}
+ .m-dock .m-go{color:#0f1a33}
  #m section.m-flow{padding:0;max-width:none}
  #m .m-flow .fb{max-width:640px}
  #m>footer .fb-foot{margin-top:24px}

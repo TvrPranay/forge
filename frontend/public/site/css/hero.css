@@ -1,6 +1,6 @@
 #hero.fh {
   height: auto;
-  padding: calc(72px * var(--k1) + 20px) clamp(20px, 3vw, 56px) 26px;
+  padding: 10px var(--home-gutter) 26px;
 }
 
 .fh {
@@ -14,9 +14,9 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-  min-height: clamp(568px, 43vw, 680px);
-  max-width: 1480px;
+  grid-template-columns: minmax(0, 49fr) minmax(0, 51fr);
+  min-height: clamp(530px, 40vw, 640px);
+  max-width: var(--home-width);
   margin-inline: auto;
   overflow: hidden;
   border-radius: 24px;
@@ -28,18 +28,18 @@
   z-index: -1;
   inset: 0;
   content: "";
-  clip-path: polygon(0 0, 88% 0, 100% 24%, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 91% 0, 100% 20%, 100% 100%, 0 100%);
 }
 
 .fh-panel::before {
-  background: radial-gradient(ellipse at 72% 58%, #235cd2 0%, transparent 54%),
-    linear-gradient(112deg, #194fc3, #112b91 53%, #081840);
+  background: radial-gradient(ellipse at 73% 65%, #235bc6 0%, transparent 53%),
+    linear-gradient(114deg, #1645af, #112c8b 50%, #081b46);
 }
 
 .fh-panel::after {
   background: url("../assets/img/forge-hero-texture.webp") 60% 56% / cover;
   filter: grayscale(1);
-  opacity: .57;
+  opacity: .48;
   mix-blend-mode: screen;
 }
 
@@ -47,7 +47,8 @@
   position: relative;
   z-index: 1;
   align-self: center;
-  padding: 40px 0 40px clamp(30px, 4.7vw, 76px);
+  container-type: inline-size;
+  padding: 40px 0 40px clamp(26px, 4.7vw, 76px);
 }
 
 .fh-kicker {
@@ -59,20 +60,21 @@
   text-transform: uppercase;
 }
 
-.fh-kicker span, .fh-entry span { margin-inline: .35em; color: var(--hero-cyan); }
+.fh-entry span { margin-inline: .35em; color: var(--hero-cyan); }
 
 .fh h1 {
   display: block;
-  font: 900 clamp(76px, 7.5vw, 121px)/.86 FD, sans-serif;
+  font: 900 clamp(38px, 19cqi, 121px)/.9 FD, sans-serif;
   letter-spacing: -.018em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .fh h1 span { display: block; }
 .fh h1 span:last-child { color: var(--hero-cyan); }
 
 .fh-lead {
-  max-width: 35ch;
+  max-width: 39ch;
   margin-top: 20px;
   color: var(--hero-muted);
   font-size: clamp(15px, 1.28vw, 18px);
@@ -96,23 +98,31 @@
 
 .fh-primary { padding-inline: 17px; border-radius: 99px; background: var(--hero-white); color: var(--k); }
 .fh-primary:hover { background: var(--hero-cyan); }
-.fh-actions a span { font-size: 16px; }
+.fh-actions svg { display: block; flex: none; }
+.fh-primary svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: #dceaff;
+  color: #153b90;
+}
 .fh-secondary:hover { color: var(--hero-cyan); }
 .fh-entry { margin-top: 12px; color: var(--hero-muted); font-size: 12px; line-height: 1.4; }
 
 .fh-stage { position: relative; min-width: 0; }
 .fh-art {
   position: absolute;
-  right: -1%;
+  right: 3%;
   bottom: 0;
-  width: min(125%, 780px);
-  aspect-ratio: 670 / 524;
+  display: block;
+  width: 112%;
+  height: calc(100% - 26px);
+  object-fit: contain;
+  object-position: right bottom;
   pointer-events: none;
-  mask-image: linear-gradient(#000 0 81%, #000d 90%, #0000 100%);
+  mask-image: linear-gradient(#000 0 87%, #000b 94%, transparent 100%);
 }
 
-.fh-art img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.fh-ribbons { opacity: .82; }
 .fh-cards { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 
 .fh-card {
@@ -148,8 +158,8 @@
 .fh-card:hover { background: #fff; box-shadow: 0 12px 26px #020b3d99; }
 
 .fh-card--prize {
-  top: 52%;
-  left: 1%;
+  top: 53%;
+  left: -1%;
   min-height: 70px;
   padding: 10px 13px;
   border-color: #a9e8ff;
@@ -161,17 +171,13 @@
 .fh-card--prize .fh-icon { background: var(--hero-cyan); color: #123574; }
 .fh-card--prize .fh-card-text > span, .fh-card--prize .fh-arrow { color: var(--hero-muted); }
 .fh-card--prize strong { color: var(--hero-cyan); font-size: clamp(24px, 2.35vw, 35px); letter-spacing: -.04em; }
-.fh-card--perks { right: 6%; bottom: 23%; }
-.fh-card--events { bottom: 11%; left: 13%; max-width: 46%; }
+.fh-card--perks { right: 5%; bottom: 20%; }
+.fh-card--events { bottom: 8%; left: 10%; max-width: 46%; }
 .fh a:focus-visible { outline: 2px solid var(--hero-cyan); outline-offset: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .fh-actions a, .fh-card { transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease, scale 140ms var(--e2); }
   .fh-actions a:active, .fh-card:active { scale: .97; }
-}
-
-@media (max-width: 1100px) and (min-width: 900px) {
-  .fh-art { width: max(125%, 655px); }
 }
 
 @media (max-width: 899px) {
@@ -182,22 +188,21 @@
   .fh-panel::after { background-position: 63% 50%; }
   .fh-copy { padding: clamp(22px, 5.2vw, 40px) clamp(16px, 5vw, 34px) 0; }
   .fh-kicker { margin-bottom: 12px; font-size: 10px; }
-  #m .fh h1 { font-size: clamp(45px, 14.5vw, 93px); line-height: .87; }
-  .fh h1 span { display: inline; }
-  .fh h1 span:last-child { display: block; }
+  #m .fh h1 { font-size: clamp(38px, 19cqi, 93px); line-height: .9; }
   .fh-lead { margin-top: 13px; }
   .fh-when { margin-top: 14px; }
   .fh-actions { gap: 5px 9px; margin-top: 11px; }
   .fh-actions a { font-size: 12px; }
-  .fh-primary { padding-inline: 13px; }
+  .fh-primary { padding-inline: 13px 8px; }
+  .fh-primary svg { width: 15px; height: 15px; padding: 3px; }
   .fh-entry { margin-top: 7px; }
-  .fh-stage { height: clamp(274px, 76vw, 435px); margin-top: 5px; }
-  .fh-art { top: 0; right: -1%; bottom: auto; width: min(107%, 552px); }
+  .fh-stage { height: clamp(245px, 72vw, 445px); margin-top: 8px; }
+  .fh-art { right: 0; width: 100%; height: 100%; object-position: center bottom; }
   .fh-card { gap: 6px; min-height: 50px; padding: 7px; border-radius: 12px; }
   .fh-icon { flex-basis: 24px; height: 24px; }
   .fh-icon svg { width: 15px; }
   .fh-card-text > span { font-size: 10px; }
-  .fh-card--prize { top: 39%; left: 4%; min-height: 56px; }
+  .fh-card--prize { top: 43%; left: 4%; min-height: 56px; }
   .fh-card--perks { bottom: 8%; right: 4%; max-width: 46%; }
   .fh-card--events { bottom: 11%; left: 4%; max-width: 46%; }
 }
@@ -205,4 +210,6 @@
 @media (max-width: 360px) {
   .fh-actions a { font-size: 11px; }
   .fh-primary { padding-inline: 10px; }
+  .fh-card--prize { top: 36%; }
+  .fh-card--events { bottom: 7%; }
 }

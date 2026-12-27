@@ -20,7 +20,7 @@
     io.unobserve(e.target);
     if (e.target.dataset.count) { if (anim) count(e.target); } else e.target.classList.add('in');
   }), { threshold: .05 });
-  $$('[data-r], [data-count]').forEach(el => io.observe(el));
+  $$('[data-r], [data-count], [data-home-reveal]').forEach(el => io.observe(el));
 
   /* dock highlights the section being read */
   const spy = new IntersectionObserver(es => es.forEach(e => {
@@ -30,20 +30,17 @@
 
   /* menu: a native dialog traps focus and closes on Escape */
   const menu = $('#m-menu');
-  $('.m-open').addEventListener('click', () => menu.showModal());
+  $$('.m-open').forEach(button => button.addEventListener('click', () => menu.showModal()));
   $('.m-close').addEventListener('click', () => menu.close());
   $$('a', menu).forEach(a => a.addEventListener('click', () => menu.close()));
   phone.addEventListener('change', () => menu.open && menu.close());
 
-  /* tabs (prizes and schedule days), with arrow keys */
+  /* schedule tabs with arrow keys */
   $$('[role=tablist]').forEach(list => {
     const tabs = $$('[role=tab]', list);
     const pick = tab => {
       tabs.forEach(t => { t.setAttribute('aria-selected', t === tab); t.tabIndex = t === tab ? 0 : -1; });
-      if (tab.dataset.amount) {
-        const [name, amount, note] = $('#m-prize').children;
-        name.textContent = tab.dataset.name; amount.textContent = tab.dataset.amount; note.textContent = tab.dataset.note;
-      } else tabs.forEach(t => { document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab; });
+      tabs.forEach(t => { document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab; });
     };
     tabs.forEach((t, i) => {
       t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1;

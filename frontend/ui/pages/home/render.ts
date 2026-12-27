@@ -5,7 +5,8 @@ import { eventDates, inr, longDate, safeUrl, time } from "@data/constants/format
 import type { SiteContent } from "@data/services/publicContent";
 import { renderHero } from "./hero";
 import { renderMobile } from "./mobile";
-import { beyondHtml, faqHtml, footerHtml, sponsorsHtml } from "@ui/components/blocks/html";
+import { faqHtml, footerHtml, sponsorsHtml } from "@ui/components/blocks/html";
+import { prizeAmounts, renderBeyond, renderPrizes } from "./showcase";
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -41,20 +42,19 @@ export async function renderHome(c: SiteContent, siteUrl: string) {
   const num = (k: string) => Number(s[k] ?? 0);
   const dates = s.start_date && s.end_date ? eventDates(String(s.start_date), String(s.end_date)) : "DATES TO BE ANNOUNCED";
   const city = String(s.city ?? "");
-  const total = num("prize_first_inr") + num("prize_second_inr") + num("prize_third_inr");
+  const total = prizeAmounts(s).reduce((sum, amount) => sum + amount, 0);
   const values: Record<string, string> = {
     dates, team: `${num("team_min")}–${num("team_max")}`, fee: inr(num("fee_inr")),
     venueLine: String(s.venue ?? (city ? `OFFLINE VENUE, ${city.toUpperCase()}` : "VENUE TO BE ANNOUNCED")),
     cityDot: city ? `${city.toUpperCase()} • ` : "", citySlash: city ? `• ${city.toUpperCase()}` : "",
-    p1: inr(num("prize_first_inr")), p2: inr(num("prize_second_inr")), p3: inr(num("prize_third_inr")), total: inr(total),
-    p1N: String(num("prize_first_inr")), p2N: String(num("prize_second_inr")), p3N: String(num("prize_third_inr")), totalN: String(total),
+    total: inr(total),
     enrolment: s.registration_open ? "ENROLMENT OPEN" : "REGISTRATION OPENS SOON",
     email: String(s.contact_email ?? "use the enquiry form"),
-    pageTitle: "FORGE 2027 — National Technology Hackathon",
+    pageTitle: "FORGE 2027 — 24-Hour Offline Hackathon",
     description: `24-hour offline hackathon, ${dates}. Powered by Teklozy.`,
     siteUrl,
   };
   if (s.home_notice) html = html.replace(/<body[^>]*>/, (tag) => `${tag}<p style="margin:0;padding:8px 16px;background:#000;color:#fff;text-align:center;font:600 13px/1.4 sans-serif">${esc(s.home_notice)}</p>`);
-  const blocks: Record<string, string> = { heroHtml: renderHero(c, values), scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faqHtml(c, "d-faq"), beyondHtml: beyondHtml(c, "d-exp"), sponsorsHtml: sponsorsHtml(c), footerHtml: footerHtml(c.settings, "d"), mobileHtml: renderMobile(c, values) };
+  const blocks: Record<string, string> = { heroHtml: renderHero(c, values), prizesHtml: renderPrizes(s), scheduleHtml: schedule(c), galleryHtml: gallery(c), faqHtml: faqHtml(c, "d-faq"), beyondHtml: renderBeyond(c), sponsorsHtml: sponsorsHtml(c), footerHtml: footerHtml(c.settings), mobileHtml: renderMobile(c, values) };
   return html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => blocks[key] ?? esc(values[key] ?? ""));
 }
