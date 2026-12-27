@@ -2,6 +2,7 @@
 import { longDate, safeUrl, time } from "@data/constants/format";
 import { beyondHtml, faqHtml, footerHtml, sponsorsHtml } from "@ui/components/blocks/html";
 import type { SiteContent } from "@data/services/publicContent";
+import { renderHero } from "./hero";
 
 type Values = Record<string, string>;
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -47,20 +48,7 @@ export function renderMobile(c: SiteContent, v: Values) {
 <div class="m-actions"><a class="m-btn" href="/register">Register now →</a><a class="m-btn ghost" href="/login">Participant login</a></div></dialog>
 
 <main>
-<section class="m-hero" id="m-top" data-r>
-<p class="m-k">FORGE 2027 — National technology hackathon</p>
-<span class="m-24" aria-hidden="true">24</span>
-<h1><span><i>BUILD.</i></span><span><i>BREAK.</i></span><span><i class="o">INNOVATE.</i></span></h1>
-<p class="m-tag">[ 24H non-stop ]</p>
-<p class="m-lead">24 hours to turn ambitious ideas into real-world solutions.</p>
-<div class="m-actions"><a class="m-btn" href="/register">Register your team →</a><a class="m-btn ghost" href="#m-experience">Explore the event</a></div>
-<dl class="m-facts">
-<div><dt>01 — Dates</dt><dd>${esc(v.dates)}</dd><dd class="s">${esc(v.venueLine)}</dd></div>
-<div><dt>02 — Format</dt><dd>24 hours / offline</dd><dd class="s">Non-stop innovation</dd></div>
-<div><dt>03 — Squad</dt><dd>Team size ${esc(v.team)}</dd><dd class="s">Collaborative build</dd></div>
-<div class="hot"><dt>04 — Entry</dt><dd>${esc(v.fee)} / person</dd><dd class="s">Entry registration</dd></div>
-</dl>
-</section>
+${renderHero(c, v, true)}
 <div class="m-ticker" aria-hidden="true"><div>${"<span>Ideas into impact</span><span>24H live</span><span>Build. Break. Innovate.</span>".repeat(2)}</div></div>
 
 <section id="m-experience" data-r>${head("01 — The FORGE experience", "Where ideas", "become real.")}

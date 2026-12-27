@@ -62,9 +62,6 @@
     const er = $('#experience').getBoundingClientRect();
     const ep = Math.min(1, Math.max(0, (vh - er.top) / (vh + er.height * .4)));
     if (road && runner) { const pt = road.getPointAtLength(road.getTotalLength() * ep); runner.setAttribute('cx', pt.x); runner.setAttribute('cy', pt.y); }
-    /* headline drift as hero leaves */
-    if (desk.matches && y < vh * 1.2) $$('.hw').forEach((el, i) => el.style.translate = `${-y * (.03 + i * .025)}px 0`);
-    else $$('.hw').forEach(el => el.style.translate = '');
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
 

@@ -117,7 +117,6 @@ a:hover .ar{translate:5px 0}
  #footer{--H:800px}
  .sc .board,#nav .board{position:absolute;left:50%;top:0;width:1280px;height:var(--H);transform-origin:top center;transform:translateX(-50%) scale(var(--k1))}
  main{padding-top:0}
- #hero{height:calc(800px*var(--k1))}
  #nav{position:fixed;left:0;right:0;top:0;height:calc(72px*var(--k1));background:#fff;z-index:50;transition:box-shadow .3s}
  #nav.stuck{box-shadow:0 10px 30px #0000000d}
  .g,.pg,.menu,.brand,.soc,.slot{display:contents}
@@ -151,7 +150,6 @@ a:hover .ar{translate:5px 0}
  .box{width:100%;max-width:100%;position:relative}
  .art{display:block;width:100%;height:auto;aspect-ratio:auto;max-height:340px;position:relative;margin:4px 0}
  .sc .board>.art{position:absolute;inset:0;height:100%;max-height:none;display:none}
- .sc .board>.art.big24{display:block;position:absolute;inset:auto -60px auto auto;top:20px;width:280px;height:250px;opacity:.55;z-index:0}
  .sc .board>.art.wave,.sc .board>.art.fire,.sc .board>.art.net{display:block;position:relative;inset:auto;height:auto;max-height:300px}
  #hero .board>*{position:relative;z-index:1}#hero .board>.big24{position:absolute;z-index:0}
  #experience .board>.art.scrub{display:block;position:relative;height:150px;order:0}
@@ -261,7 +259,6 @@ a:hover .ar{translate:5px 0}
 .fx-planned{position:absolute;left:36px;bottom:8px;font:11px FM,monospace;text-transform:uppercase;color:#6b6d73;margin:0}
 @media(max-width:899px){.fx-planned{position:static;padding:0 20px 24px}}
 [data-exp][hidden],.g.col[hidden]{display:none!important}
-#hero{overflow-x:clip}
 @media(min-width:900px){#prizes .board{overflow:hidden}}
 
 /* Theme: warm paper, navy ink, cyan accent */
@@ -272,8 +269,6 @@ html,body,#loader .p1,#loader .p2{background:#f4f2ea}
 .btn.solid:hover{color:#fff;border-color:var(--k)}
 #nav .btn.solid{background:#08b3d6;border-color:#08b3d6;color:#0f1a33}
 #nav .btn.solid:hover{color:#fff;border-color:#0f1a33}
-#hero .btn.solid{background:#0f1a33;border-color:#0f1a33;color:#fff}
-#hero .btn.solid:hover{background:#08b3d6;border-color:#08b3d6;color:#0f1a33}
 .mark .fo{fill:#1668d8}
 .sc.flow{height:auto;overflow:visible}
 .sc.flow::after{display:none}
