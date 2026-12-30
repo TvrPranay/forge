@@ -2,16 +2,28 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { apiRequest } from "@data/api/client";
+import { isDemoMode } from "@data/constants/demo";
 import { teamFeeInr } from "@data/validators/team";
 import { colors } from "@ui/design-system/tokens";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 const reply = (status: number, body: unknown) => vi.stubGlobal("fetch", async () => new Response(JSON.stringify(body), { status }));
 
 describe("design tokens", () => {
   it("match between TypeScript and CSS", () => {
     const css = readFileSync(new URL("../design-system/tokens.css", import.meta.url), "utf8");
     for (const [name, value] of Object.entries(colors)) expect(css).toContain(`--color-${name}: ${value};`);
+  });
+});
+
+describe("demo mode", () => {
+  it("needs an explicit switch and never replaces a real backend", () => {
+    vi.stubEnv("BACKEND_URL", ""); vi.stubEnv("FORGE_DEMO_MODE", "");
+    expect(isDemoMode()).toBe(false);
+    vi.stubEnv("FORGE_DEMO_MODE", "true");
+    expect(isDemoMode()).toBe(true);
+    vi.stubEnv("BACKEND_URL", "http://backend:8000");
+    expect(isDemoMode()).toBe(false);
   });
 });
 

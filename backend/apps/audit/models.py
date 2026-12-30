@@ -7,7 +7,7 @@ class AuditLog(models.Model):
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="+")
     action = models.CharField(max_length=64, db_index=True)
-    target = models.CharField(max_length=120, blank=True)
+    target = models.CharField(max_length=120, blank=True, db_index=True)
     ip = models.GenericIPAddressField(null=True)
     request_id = models.CharField(max_length=64, blank=True)
     metadata = models.JSONField(default=dict)

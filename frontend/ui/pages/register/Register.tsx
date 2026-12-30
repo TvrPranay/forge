@@ -36,7 +36,7 @@ function MemberFields({ value, onChange, errors, prefix, email }: { value: Membe
   );
 }
 
-function Wizard({ user, data }: { user: User; data: RegistrationState }) {
+function Wizard({ user, data, onDiscard }: { user: User; data: RegistrationState; onDiscard: () => void }) {
   const client = useQueryClient();
   const saved = data.team;
   const [step, setStep] = useState(data.status === "confirmed" ? 4 : data.status === "payment_pending" ? 3 : 0);
@@ -49,6 +49,7 @@ function Wizard({ user, data }: { user: User; data: RegistrationState }) {
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [leaving, setLeaving] = useState(false);
   const size = 1 + members.length;
 
   const run = async (task: () => Promise<void>) => {
@@ -76,6 +77,10 @@ function Wizard({ user, data }: { user: User; data: RegistrationState }) {
       setStep(step + 1);
     });
   };
+  const discard = () => run(async () => {
+    client.setQueryData(["registration"], await send<RegistrationState>("/registration", undefined, "DELETE"));
+    onDiscard();
+  });
   const checkout = () => run(async () => {
     const result = await pay();
     await client.invalidateQueries({ queryKey: ["registration"] });
@@ -144,6 +149,15 @@ function Wizard({ user, data }: { user: User; data: RegistrationState }) {
             <div className="fx-stepbar"><button className="fx-btn" onClick={() => setStep(1)}>← Edit team details</button><button className="fx-btn" onClick={() => client.invalidateQueries({ queryKey: ["registration"] })}>Refresh status</button></div>
           </div>
         )}
+        {step < 4 && saved && data.status !== "confirmed" && data.status !== "cancelled" && (
+          <div className="fx-stepbar">
+            {leaving ? <>
+              <span>Delete team {saved.name}? Its details are removed and everyone can join another team.</span>
+              <button type="button" className="fx-btn" onClick={() => setLeaving(false)}>Keep team</button>
+              <button type="button" className="fx-btn" disabled={busy} onClick={discard}>Yes, delete it</button>
+            </> : <button type="button" className="fx-btn" onClick={() => setLeaving(true)}>Delete this team</button>}
+          </div>
+        )}
         {step === 4 && data.status === "confirmed" && (
           <div>
             <h2>Registration confirmed</h2>
@@ -159,10 +173,11 @@ function Wizard({ user, data }: { user: User; data: RegistrationState }) {
 }
 
 function Loader({ user }: { user: User }) {
+  const [round, setRound] = useState(0); // a new key restarts the form empty
   const query = useQuery({ queryKey: ["registration"], queryFn: () => get<RegistrationState>("/registration"), refetchInterval: (q) => (q.state.data?.status === "payment_pending" ? 15000 : false) });
   if (query.isError) return <ErrorState title="Could not load registration" message={query.error.message} />;
   if (!query.data) return <div className="fx-pad"><LoadingState /></div>;
-  return <Wizard user={user} data={query.data} />;
+  return <Wizard key={round} user={user} data={query.data} onDiscard={() => setRound(round + 1)} />;
 }
 
 export function Register() {

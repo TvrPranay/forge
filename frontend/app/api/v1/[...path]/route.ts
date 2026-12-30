@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isDemoMode } from "@data/constants/demo";
 
 const SESSION_COOKIE = "forge_demo_session";
 
@@ -157,6 +158,10 @@ const err = (message: string, code = "invalid_credentials", status = 400) =>
 async function handle(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   if (process.env.BACKEND_URL) {
     return err("Not found", "not_found", 404);
+  }
+  // Sample data is opt-in. Without it, a missing setting must fail loudly instead of pretending to save.
+  if (!isDemoMode()) {
+    return err("This service is not connected yet. Nothing was saved. Please try again later.", "backend_not_configured", 503);
   }
 
   const { path } = await params;

@@ -5,7 +5,7 @@ from django.core.cache import cache
 from rest_framework.exceptions import Throttled
 
 WINDOW = 15 * 60
-LIMITS = {"account": 5, "ip": 30}
+LIMITS = {"account": 5, "ip": 100}  # many honest people can share one address at a college or venue
 
 
 def _keys(scope, identifier, ip):

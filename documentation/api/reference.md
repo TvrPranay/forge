@@ -23,7 +23,7 @@ Writes need the CSRF token from `GET /auth/csrf`. Staff permissions count only a
 | `/auth/logout-all` | POST | public or own session |
 | `/auth/deactivate` | POST | public or own session |
 | `/auth/me` | GET, PATCH | public or own session |
-| `/registration` | GET, PUT | participant session |
+| `/registration` | GET, PUT, DELETE (leader gives up an unconfirmed team) | participant session |
 | `/registration/checkout` | POST | participant session |
 | `/payments/verify` | POST | participant session |
 | `/payments/webhook` | POST | Razorpay HMAC signature |

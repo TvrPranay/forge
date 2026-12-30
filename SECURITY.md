@@ -16,7 +16,7 @@ Sign-in design: `documentation/security/authentication.md`. Roles: `documentatio
 - No full Content-Security-Policy for scripts (only framing, object, base and form restrictions).
 - Prompt-injection defences reduce, but cannot remove, the risk; a person must read every AI report.
 - No independent penetration test or load test.
-- Registration emails are sent during the request; a slow mail server slows that request.
+- Staff sign-in codes are still sent during the request, on purpose: the code is never stored, so it cannot be queued.
 - Database uses one application role; backups are not encrypted by the supplied script.
 
 ## Secrets

@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from api.net import client_ip
+from common.net import client_ip
 from apps.audit.models import AuditLog
 from apps.audit.services import record
 from apps.authentication import email_otp, services, throttle, totp
@@ -85,7 +85,9 @@ class SignupView(PublicView):
             existing = User.objects.filter(email=email).first()
             if existing:
                 # Same response either way, so sign-up cannot be used to discover accounts.
-                if existing.is_active and not existing.is_staff_member:
+                if existing.is_active and not existing.is_staff_member and not existing.has_usable_password():
+                    services.send_activation(existing)
+                elif existing.is_active and not existing.is_staff_member:
                     services.send_password_link(existing, kind="account_exists", title="You already have a FORGE account",
                                                 body="Someone tried to sign up with your email. Use this link to reset your password.")
             else:
@@ -307,6 +309,10 @@ class ForgotPasswordView(PublicView):
         if user and user.has_usable_password():
             services.send_password_link(user)
             record("password.reset_requested", request, actor=user, target=user.id)
+        elif user and not user.is_staff_member:
+            # Added by a team leader and never activated: a reset link would not help them.
+            services.send_activation(user)
+            record("account.activation_resent", request, actor=user, target=user.id)
         return Response({"message": "If that email has an account, a link has been sent."}, status=202)
 
 

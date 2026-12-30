@@ -1,6 +1,6 @@
 import secrets
 
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -15,6 +15,7 @@ from apps.registrations.models import Counter, Registration
 from apps.teams.models import Team
 from integrations import razorpay
 
+CANCELLED = Registration.Status.CANCELLED
 LOCKED = ("This team is already registered. Contact support to make changes.")
 
 
@@ -33,7 +34,25 @@ def ensure_open():
 
 def team_for(user):
     participation = Participant.objects.select_related("team", "team__registration").filter(user=user).first()
-    return participation.team if participation else Team.objects.filter(leader=user).first()
+    if participation and (participation.team.leader_id == user.id or participation.team.registration.status != CANCELLED):
+        return participation.team
+    return Team.objects.filter(leader=user).first()
+
+
+def release_from_cancelled(emails):
+    """An account belongs to one team at a time. A cancelled team keeps its member list but not its hold on the people."""
+    Participant.objects.filter(user__email__in=emails, team__registration__status=CANCELLED).update(user=None)
+
+
+def lock_people(emails):
+    """Serialise changes that involve the same person until the transaction ends.
+
+    check_membership reads other teams, so two leaders naming one member at the same moment would otherwise both pass.
+    Take every lock in one call and before any row lock: the fixed order is what rules out deadlocks.
+    """
+    with connection.cursor() as cursor:
+        for email in sorted(set(emails)):
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", [f"forge.person:{email.lower()}"])
 
 
 def check_membership(user, team, emails):
@@ -44,15 +63,17 @@ def check_membership(user, team, emails):
         team__registration__status__in=["payment_pending", "confirmed"])
     if clash.exists():
         raise serializers.ValidationError({"members": [f"Already registered in another team: {clash.first().email}"]})
-    linked = Participant.objects.filter(user__email__in=emails).exclude(team=team)
+    linked = Participant.objects.filter(user__email__in=emails).exclude(team=team).exclude(team__registration__status=CANCELLED)
     if linked.exists():
-        raise serializers.ValidationError({"members": [f"Already part of another team: {linked.first().email}"]})
+        raise serializers.ValidationError({"members": [
+            f"Already part of another team: {linked.first().email}. If they started a draft team, they can delete it on their registration page."]})
 
 
 @transaction.atomic
 def save_draft(user, data):
     """The team leader's draft. Replaces the member list; safe to repeat after a refresh."""
     ensure_open()
+    lock_people([user.email, *(m["email"] for m in data.get("members", []))])
     team = team_for(user)
     if team and team.leader_id != user.id:
         raise serializers.ValidationError({"form": ["Only the team leader can change the registration."]})
@@ -87,10 +108,32 @@ def save_draft(user, data):
     registration.status = Registration.Status.DRAFT
     registration.save()
     team.members.all().delete()
+    release_from_cancelled([user.email])
     Participant.objects.create(team=team, user=user, is_leader=True, email=user.email, **data["leader"])
     for member in members:
         Participant.objects.create(team=team, **{**member, "email": member["email"].lower()})
     return team
+
+
+@transaction.atomic
+def discard_draft(user):
+    """The leader gives up an unconfirmed team, which frees everyone in it to join another."""
+    lock_people([user.email])
+    team = Team.objects.filter(leader=user).first()
+    if not team:
+        raise serializers.ValidationError({"form": ["You do not lead a team."]})
+    registration = Registration.objects.select_for_update().get(team=team)
+    if registration.status == Registration.Status.CONFIRMED:
+        raise serializers.ValidationError({"form": [LOCKED]})
+    record("registration.discarded", actor=user, target=registration.id, team=team.name)
+    if not registration.payments.exists():
+        team.delete()
+        return
+    # Payment records are never deleted. A late payment on a cancelled order is kept for manual review.
+    registration.payments.filter(status=Payment.Status.PENDING).update(status=Payment.Status.CANCELLED)
+    registration.status = CANCELLED
+    registration.save(update_fields=["status", "updated_at"])
+    team.members.all().delete()
 
 
 def quote(team):
@@ -107,13 +150,18 @@ def checkout(user):
     team = Team.objects.filter(leader=user).first()
     if not team:
         raise serializers.ValidationError({"form": ["Add your team first."]})
+    locked = {user.email, *team.members.values_list("email", flat=True)}
+    lock_people(locked)
     registration = Registration.objects.select_for_update().get(team=team)
     if registration.status == Registration.Status.CONFIRMED:
         raise serializers.ValidationError({"form": [LOCKED]})
     q = quote(team)
     if not q["min"] <= q["size"] <= q["max"]:
         raise serializers.ValidationError({"members": [f"A team needs {q['min']} to {q['max']} members."]})
-    check_membership(user, team, list(team.members.values_list("email", flat=True)))
+    emails = list(team.members.values_list("email", flat=True))
+    if not locked.issuperset(emails):  # the team was edited while we waited
+        raise serializers.ValidationError({"form": ["Your team changed a moment ago. Check it and try again."]})
+    check_membership(user, team, emails)
     payment = registration.payments.filter(status=Payment.Status.PENDING, amount_paise=q["amount_paise"]).first()
     if not payment:
         order = razorpay.create_order(q["amount_paise"], str(registration.id)[:40])
@@ -155,6 +203,7 @@ def confirm_payment(order_id, payment_id, amount_paise):
         # Money arrived for a superseded or duplicate order: keep it on record for a refund, change nothing else.
         record("payment.needs_review", target=payment.id, reason="superseded or duplicate order")
         return payment
+    release_from_cancelled(list(team.members.values_list("email", flat=True)))
     number = _next_team_number()
     registration.status, registration.confirmed_at = Registration.Status.CONFIRMED, timezone.now()
     registration.reference = f"FRG-REG-{number:04d}"
@@ -176,10 +225,10 @@ def confirm_payment(order_id, payment_id, amount_paise):
         member.save()
         if user.has_usable_password():
             notify(user, "payment_successful", "FORGE 2027 registration confirmed",
-                   f"Team {team.name} ({team.code}) is confirmed. Sign in to see your pass.", accounts.link("/participant"))
+                   f"Team {team.name} ({team.code}) is confirmed. Sign in to see your pass.", accounts.Action.PORTAL)
         else:
-            accounts.send_password_link(user, "/activate", "account_activation", "Activate your FORGE 2027 account",
-                                        f"You are registered with team {team.name} ({team.code}). Set your own password to activate your account.")
+            accounts.send_activation(user, f"You are registered with team {team.name} ({team.code}). "
+                                           "Set your own password to activate your account.")
     record("registration.confirmed", actor=team.leader, target=registration.id, team=team.code, amount_paise=amount_paise)
     return payment
 

@@ -74,6 +74,10 @@ class DraftView(Participant):
         services.save_draft(request.user, serializer.validated_data)
         return Response(state(request.user))
 
+    def delete(self, request):
+        services.discard_draft(request.user)
+        return Response(state(request.user))
+
 
 class CheckoutView(Participant):
     throttle_classes = [ScopedRateThrottle]

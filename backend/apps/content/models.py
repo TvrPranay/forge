@@ -1,6 +1,6 @@
 from django.db import models
 
-from apps.authentication.base_models import BaseModel
+from common.models import BaseModel
 
 from .publishing import Publishable
 

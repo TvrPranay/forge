@@ -8,11 +8,12 @@ const config: NextConfig = {
   // The browser talks to the API on the same origin, so session and CSRF cookies stay first-party.
   async rewrites() {
     const backend = process.env.BACKEND_URL ?? "http://localhost:8000";
-    const useDemoApi = !process.env.BACKEND_URL;
+    const hasBackend = Boolean(process.env.BACKEND_URL);
     return {
       // Service-to-service routes are never reachable through the public site.
       beforeFiles: [{ source: "/api/v1/internal/:path*", destination: "/_blocked" }],
-      afterFiles: useDemoApi ? [] : [{ source: "/api/:path*", destination: `${backend}/api/:path*` }],
+      // Without a backend, app/api answers: sample data in demo mode, otherwise a clear error.
+      afterFiles: hasBackend ? [{ source: "/api/:path*", destination: `${backend}/api/:path*` }] : [],
       fallback: [],
     };
   },

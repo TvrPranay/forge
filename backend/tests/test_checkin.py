@@ -6,12 +6,12 @@ from rest_framework.test import APIClient
 from apps.announcements.models import Announcement
 from apps.audit.models import AuditLog
 from apps.notifications.models import Notification
-from apps.notifications.scheduled import dispatch
 from apps.participants import checkin
 from apps.participants.models import Participant
 from apps.payments.models import Payment
 from apps.submissions.models import SubmissionRound
 from conftest import make_user, signed_in
+from tasks.broadcasts import dispatch
 from test_submissions import confirmed_team
 
 pytestmark = pytest.mark.django_db

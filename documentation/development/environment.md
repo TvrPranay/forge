@@ -13,7 +13,8 @@ Set in `.env` (never committed). Placeholders are in `.env.example`.
 | `POSTGRES_PASSWORD` | Required database password |
 | `AI_AGENT_SERVICE_TOKEN` | Required shared secret, 32+ characters |
 | `LOG_LEVEL` | Logging level |
-| `BACKEND_URL` | Where Next.js reaches Django |
+| `BACKEND_URL` | Where Next.js reaches Django. Without it public pages show built-in facts and every form reports that nothing was saved |
+| `FORGE_DEMO_MODE` | `true` serves sample accounts and data when there is no backend. Never on a real site |
 | `FRONTEND_URL` | Public site address, used in email links and QR codes |
 | `TRUSTED_PROXY_COUNT` | Proxies in front of Django, for real client addresses |
 | `EMAIL_HOST` | SMTP server. Required in production |

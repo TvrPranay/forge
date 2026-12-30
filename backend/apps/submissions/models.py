@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-from apps.authentication.base_models import BaseModel
+from common.models import BaseModel
 
 TEXT_FIELDS = ["title", "problem_statement", "description", "solution", "innovation", "tech_stack", "documentation"]
 URL_FIELDS = ["github_url", "demo_url", "video_url"]
@@ -24,6 +24,7 @@ class SubmissionRound(BaseModel):
 
     class Meta:
         ordering = ["opens_at"]
+        constraints = [models.CheckConstraint(condition=models.Q(closes_at__gt=models.F("opens_at")), name="ck_round_window")]
 
 
 class Project(BaseModel):

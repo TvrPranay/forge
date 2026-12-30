@@ -1,7 +1,12 @@
 from django.conf import settings
 from django.db import models
 
-from apps.authentication.base_models import BaseModel
+from common.models import BaseModel
+
+
+def percent(field, name):
+    """Database rule: an official score is empty or between 0 and 100."""
+    return models.CheckConstraint(condition=models.Q(**{f"{field}__isnull": True}) | models.Q(**{f"{field}__range": (0, 100)}), name=name)
 
 
 class Criterion(BaseModel):
@@ -15,6 +20,7 @@ class Criterion(BaseModel):
 
     class Meta:
         ordering = ["order", "created_at"]
+        constraints = [models.CheckConstraint(condition=models.Q(max_score__gt=0, weight__range=(0, 100)), name="ck_criterion_scale")]
 
 
 class Assignment(BaseModel):
@@ -44,6 +50,9 @@ class Evaluation(BaseModel):
     version_number = models.PositiveIntegerField(default=0)  # submission version that was judged
     total = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)  # normalised to 100
     submitted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [percent("total", "ck_evaluation_total")]
 
 
 class EvaluationHistory(models.Model):
@@ -84,7 +93,7 @@ class AIEvaluation(BaseModel):
 
     class Meta:
         ordering = ["-created_at"]
-        constraints = [models.UniqueConstraint(fields=["version", "rubric_hash"], name="uq_ai_job")]
+        constraints = [models.UniqueConstraint(fields=["version", "rubric_hash"], name="uq_ai_job"), percent("score", "ck_ai_score")]
 
 
 class Result(BaseModel):
@@ -96,3 +105,6 @@ class Result(BaseModel):
     adjusted = models.BooleanField(default=False)
     approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     approved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [percent("score", "ck_result_score"), percent("human_score", "ck_result_human"), percent("ai_score", "ck_result_ai")]

@@ -3,9 +3,10 @@ from rest_framework import permissions, serializers
 from rest_framework.response import Response
 
 from apps.content import models as content
+from apps.content import public_cache
 from apps.content.services import settings_map
 from apps.enquiries.models import Enquiry
-from apps.gallery.models import Album
+from apps.gallery.models import Album, Media
 from apps.schedules.models import ScheduleItem
 from apps.sponsors.models import Sponsor
 from permissions.base import staff_session_ok
@@ -25,13 +26,22 @@ def visible(queryset, preview):
     return queryset.exclude(status="archived") if preview else queryset.filter(status="published")
 
 
+public_cache.connect(content.EventSetting, content.Page, content.Faq, content.Experience, content.Showcase,
+                     ScheduleItem, Sponsor, Album, Media)
+
+
 class SiteView(PublicView):
     throttle_classes = []  # read-only and fetched by the site server
 
     def get(self, request):
-        preview = can_preview(request)
+        if can_preview(request):
+            return Response(self.build(preview=True))
+        return Response(public_cache.get_or_build(self.build))
+
+    @staticmethod
+    def build(preview=False):
         albums = visible(Album.objects.all(), preview).prefetch_related("items")
-        return Response({
+        return {
             "settings": settings_map(),
             "pages": list(visible(content.Page.objects.all(), preview).values("slug", "title")),
             "schedule": list(visible(ScheduleItem.objects.all(), preview).values("id", "day", "starts_at", "ends_at", "title", "description", "location")),
@@ -43,7 +53,7 @@ class SiteView(PublicView):
                          "items": [{"id": m.id, "kind": m.kind, "url": m.url, "thumbnail_url": m.thumbnail_url, "caption": m.caption}
                                    for m in a.items.all() if m.status == "published" or (preview and m.status == "draft")]}
                         for a in albums],
-        })
+        }
 
 
 class PageView(PublicView):

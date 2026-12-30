@@ -25,6 +25,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "middleware.request_id.RequestIdMiddleware",
+    "middleware.request_log.RequestLogMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -80,9 +81,18 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_TIME_LIMIT = 300
 CELERY_TASK_SOFT_TIME_LIMIT = 270
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
-CELERY_BEAT_SCHEDULE = {"notifications": {"task": "notifications.dispatch", "schedule": 120.0}}
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1  # take one task at a time, so urgent email is not stuck behind a reserved batch
+CELERY_BEAT_SCHEDULE = {
+    "notifications": {"task": "notifications.dispatch", "schedule": 120.0},
+    "email-sweep": {"task": "notifications.sweep", "schedule": 60.0},
+    "stale-ai-jobs": {"task": "evaluation.expire_stale", "schedule": 300.0},
+}
+
+# Proxies we are behind. Anything further left in X-Forwarded-For was written by the client and is ignored.
+TRUSTED_PROXY_COUNT = int(env("TRUSTED_PROXY_COUNT", "0"))
 
 REST_FRAMEWORK = {
+    "NUM_PROXIES": TRUSTED_PROXY_COUNT,
     "DEFAULT_RENDERER_CLASSES": ["api.renderers.EnvelopeRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     # Deny by default: each public view must opt out explicitly.
@@ -92,7 +102,8 @@ REST_FRAMEWORK = {
     "ALLOWED_VERSIONS": ["v1"],
     "EXCEPTION_HANDLER": "api.exceptions.exception_handler",
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
-    "DEFAULT_THROTTLE_RATES": {"anon": "120/min", "auth": "30/min", "enquiry": "10/hour", "checkout": "20/min", "upload": "60/hour"},
+    # Per address. A whole college or venue can share one, so these are generous; accounts have their own lockout.
+    "DEFAULT_THROTTLE_RATES": {"anon": "600/min", "auth": "120/min", "enquiry": "10/hour", "checkout": "20/min", "upload": "60/hour"},
 }
 
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
@@ -110,7 +121,6 @@ STAFF_EMAIL_OTP_COOLDOWN = int(env("STAFF_EMAIL_OTP_COOLDOWN", "60"))
 STAFF_EMAIL_OTP_ATTEMPTS = 5
 STAFF_EMAIL_OTP_MAX_SENDS = 5
 PASSWORD_RESET_TIMEOUT = 3600
-TRUSTED_PROXY_COUNT = int(env("TRUSTED_PROXY_COUNT", "0"))
 FRONTEND_URL = env("FRONTEND_URL", "http://localhost:3000").rstrip("/")
 CSRF_TRUSTED_ORIGINS = [*CORS_ALLOWED_ORIGINS, *env_list("CSRF_TRUSTED_ORIGINS", "")]
 

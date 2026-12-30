@@ -1,4 +1,4 @@
-from api.net import client_ip
+from common.net import client_ip
 
 from .models import AuditLog
 
